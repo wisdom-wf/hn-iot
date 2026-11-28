@@ -1,0 +1,157 @@
+> [!NOTE]
+> 本文档为公开仓库版本：服务器 IP、SSH 别名与登录用户已用 `<...>` 占位符替换，部署流程与踩坑记录保持完整。实际连接信息保存在本地项目目录的未脱敏版本。
+
+# 红泥物联官网 · 部署说明
+
+## 线上地址
+- **https://wisdomdance.cn/iot/**（无斜杠 `/iot` 会 301 跳到 `/iot/`）
+
+## 服务器与路径
+| 项 | 值 |
+|---|---|
+| 服务器 | <SERVER_IP>（SSH 别名 `<SSH_ALIAS>`，用户 <SSH_USER>，免密） |
+| 目标目录 | `/var/www/iot/`（owner <SSH_USER>:<SSH_USER>） |
+| Nginx 配置 | `/etc/nginx/sites-enabled/wisdomdance.conf` 的 443 server 块 |
+| 配置备份 | `/etc/nginx/sites-enabled/wisdomdance.conf.bak.20261123161839` |
+
+## Nginx location（本次新增）
+```nginx
+    # 红泥物联 IoT 官网（2026-11-23）
+    location = /iot {
+        return 301 /iot/;
+    }
+    location /iot/ {
+        alias /var/www/iot/;
+        index index.html;
+        try_files $uri $uri/ /iot/index.html;
+    }
+```
+注意：主站 server 的 root 是 `/var/www/jxy`，本子站用 `alias /var/www/iot/`（与 ycsl/kalakala 同模式）。改配置后必须先 `nginx -t` 再 reload。
+
+## 本地 → 服务器文件映射
+| 本地 | 服务器 |
+|---|---|
+| `index.html` | `/var/www/iot/index.html` |
+| `device.html` | `/var/www/iot/device.html` |
+| `products.js` | `/var/www/iot/products.js` |
+| `devices-data.js` | `/var/www/iot/devices-data.js` |
+| `consult-widget.css` / `.js` | `/var/www/iot/` |
+| `contact-card.css` / `.js` | `/var/www/iot/`（顶部"联系咨询"弹窗，电话 19891412142） |
+| `scene.css` / `scene.js` / `scene-data.js` | `/var/www/iot/`（场景展示模块：3D 沙盘 + 预览弹框） |
+| `scene-loader.js` | `/var/www/iot/`（场景展示模块按需加载） |
+| `solution-config-data.js` / `solution-config-core.js` | `/var/www/iot/`（方案包、房间与摆位数据） |
+| `solution-config.js` / `solution-config.css` | `/var/www/iot/`（3D 方案配置器） |
+| `assets/vendor/three.module.min.js` / `OrbitControls.js` | `/var/www/iot/assets/vendor/`（两个 3D 模块共享） |
+| `assets/cases/*.webp` | `/var/www/iot/assets/cases/`（机构案例与 3D 回退图） |
+| `assets/favicon.svg` | `/var/www/iot/assets/favicon.svg` |
+| `assets/devices/dev001-086.webp` | `/var/www/iot/assets/devices/` |
+| `assets/floorplans/floor1.webp` / `floor2.webp` | `/var/www/iot/assets/floorplans/`（场景底图） |
+
+## 重新部署步骤
+```bash
+# 1. 准备干净文件集（只带运行必需文件，不要截图/打磨记录/备份）
+DST=$(mktemp -d /tmp/iot-deploy.XXXXXX)
+chmod 755 "$DST"
+install -d -m 755 "$DST/assets/devices" "$DST/assets/floorplans" "$DST/assets/cases" "$DST/assets/vendor"
+SRC="/Users/works/红泥业务/20-红泥IOT/红泥物联官网"
+cp "$SRC"/{index.html,device.html,products.js,devices-data.js,consult-widget.css,consult-widget.js,contact-card.css,contact-card.js,scene.css,scene.js,scene-data.js,scene-loader.js,solution-config-data.js,solution-config-core.js,solution-config.js,solution-config.css} "$DST/"
+cp "$SRC"/assets/devices/*.webp "$DST/assets/devices/"
+cp "$SRC"/assets/floorplans/*.webp "$DST/assets/floorplans/"
+cp "$SRC"/assets/cases/*.webp "$DST/assets/cases/"
+cp "$SRC"/assets/favicon.svg "$DST/assets/"
+cp "$SRC"/assets/vendor/{three.module.min.js,OrbitControls.js} "$DST/assets/vendor/"
+
+# 2. 上传前备份线上版本，再同步（显式固定权限，避免 mktemp 的 700 目录导致 403）
+ssh <SSH_ALIAS> "tar -czf ~/iot-backup-$(date +%Y%m%d-%H%M%S).tgz -C /var/www iot"
+rsync -avz --delete "$DST/" <SSH_ALIAS>:/var/www/iot/
+ssh <SSH_ALIAS> "find /var/www/iot -type d -exec chmod 755 {} + && find /var/www/iot -type f -exec chmod 644 {} +"
+
+# 3. 验证
+curl -sS -o /dev/null -w "%{http_code}\n" https://wisdomdance.cn/iot/   # 期望 200
+curl -sS -o /dev/null -w "%{http_code}\n" https://wisdomdance.cn/iot/solution-config.js
+curl -sS -o /dev/null -w "%{http_code}\n" https://wisdomdance.cn/iot/assets/vendor/three.module.min.js
+```
+
+## 部署记录
+- **2026-11-23 16:18 首次上线**：92 个文件（6 代码 + 86 webp），1.5MB。nginx -t 通过，reload 成功。
+  - 验证：`/iot`→301→`/iot/`；`/iot/` 200；`/iot/device.html?id=d038` 200；webp/js 200。
+  - 浏览器实测：主页 6 睡眠卡 + 86 产品卡，点击跳转详情、参数/接口渲染、图片加载、咨询组件均正常，零 JS 错误。
+  - 回归：主站 / jxy / ycsl / kalakala 均 200，不受影响。
+- **2026-11-23 16:40 导航固定**：`nav` 从 sticky 改 fixed（根元素 overflow-x:hidden 会让 sticky 失效），+ `body padding-top:60px` + `html scroll-padding-top:76px` + 字号放大（链接 15px/CTA 14px）。增量传两个 HTML。
+- **2026-11-24 21:20 场景展示模块上线**：新增 `#scene` 板块（A 等距沙盘封面 + B 轻微俯视 2.5D 交互主体）+ 4 个新文件（scene.css/js/data + 2 张 floorplan.webp）。30 款真实设备按房间语义布点（两图各 15），点标签弹预览框（左上"返回"关闭 / 右下"查看详情"跳 device.html），滚轮缩放、拖拽、tab 切图、分类筛选。nginx 未动，增量 scp 7 个文件。
+  - 验证：主页/资源全 200；浏览器实测 15 标签、点标签 URL 不变只弹框、返回可关、详情跳 d038；主站/jxy/ycsl/kalakala 回归 200。
+
+- **2026-11-24 23:40 UI 优化轮次上线**：依据 `UI-REVIEW.md` 六维审计完成整改并部署。
+  - 数据：清洗 10 条薄描述；修正 `S0S/传戚器/体溫/防摔提升平衡力` 等错别字与 OCR 噪声；移除目录未展示的 `price/prices` 死字段（products 28K、devices-data 224K）。
+  - 令牌：颜色/字重/字号收敛到 CSS 变量；青碧全站统一 `#2E8B79`；移除残留科技蓝；标题接入 Noto Serif SC；补充 favicon、canonical、OG 元信息。
+  - 体验：留言表单补校验/错误提示/提交态；场景与联系弹窗补焦点陷阱与焦点还原；详情页补未知型号空状态、字段保护、裂图兜底、复制降级；场景图支持双指捏合缩放；标签补 ARIA 与方向键。
+  - Nginx：`/iot/` 下 js/css/webp/svg 等静态资源 `expires 7d` + `public, immutable`；HTML 不缓存。配置备份 `wisdomdance.conf.bak.202611242340`。
+  - 验证：首页/详情/坏链接 200；86 款目录、30 场景点位、资源全 200；主站/jxy/ycsl/kalakala 回归 200。
+
+- **2026-11-25 01:25 场景模块 2.5D 等距沙盘重构上线**：放弃对原始 CAD 图做倾斜投影，改为 CSS/SVG 伪 2.5D（未引 Three.js）。
+  - 地面层：JS 按 `SCENE_ROOMS` 生成 SVG 等距房间块（顶面色块 + 偏移墙沿暗面 + 直立房间名），cabinet 投影 `proj(gx,gy)=[gx-gy*0.5, gy*0.6]`，逻辑空间 1000×700。
+  - 设备点位：接地椭圆投影 + 白底描边立体模型方块 + 分类描边 SVG 图标（床/铃/心电/电话/灯泡/手表/定位针）+ 直立短标签；标签按投影高度分上下排布，地图名截断 5 字，全名在 `title` 与预览弹框。
+  - 交互保留：滚轮/双指缩放、拖拽平移、楼层切换、分类筛选、预览弹框与焦点陷阱/还原、Esc 关闭、方向键可达。
+  - 校验：86 款产品、30 点位全部映射无缺失；点位投影无越界；`node --check` 全通过；桌面/二楼/移动端截图核对。
+  - 部署：`/tmp/iot-deploy` 104 文件 rsync `--delete` 至 `/var/www/iot/`；线上备份 `~/iot-backup-20261125-2.5d.tgz`。复查：主页/详情/场景 js·css·data/图标/案例图 200；主站 jxy/ycsl/kalakala 回归 200；线上代码含 `sceneGround/GLYPHS/SCENE_ROOMS`，无 `sceneImg` 残留。
+
+- **2026-11-25 01:45 场景底板可见性修复上线**：上一版房间白块与浅灰背景对比不足，底板近乎不可见。
+  - 地面层重绘：先按房间并集画整块底板（暖色 `#ECE5D8`）+ 侧面厚度 `#C6BAA5`；再叠各房间顶面（白/米白交替）、描边 `#D6CDBC`、房间名 `#96907F` 加粗；房间侧面暗面 `#D8CDB8`。
+  - 场景 css/js/data 引用加 `?v=20261125b` 版本号，规避静态资源 7 天 immutable 旧缓存。
+  - 验证：一楼/二楼本地截图底板、房间边界、标签清晰；线上主页/详情/场景资源 200；jxy/ycsl/kalakala 回归 200。
+
+- **2026-11-26 3D 方案配置器仿真度升级上线**：将“方案配置参考”的静态案例图升级为可交互 Three.js 实景户型，与下方“场景展示”保持同等仿真度。
+  - 场景：卧室、客厅、厨房、卫生间、餐厅五个空间，补齐家具、装饰、门洞与门框、窗户、踢脚线、墙帽、柔光阴影及设备立体标记。
+  - 交互：四个方案预设、设备标签与 3D 点选、产品详情跳转、缩放/复位视角；Three.js 继续按需加载，离屏暂停渲染，移动端降低像素比与阴影开销。
+  - 数据：复用现有 86 款产品目录，方案配置与摆位数据独立维护，保持不展示价格。
+  - 验证：5 项自动化测试全部通过；桌面端、375px 真机尺寸模拟、原场景展示、86 款目录及详情页回归通过；线上首页/详情页/3D 模块/资源均 200，生产浏览器确认 5 个房间、6 个安防点位、原场景 30 个标签且无横向溢出。
+  - 部署：111 个运行文件，约 3.1MB；同步前创建线上备份，完成后目录权限统一为 755、文件权限统一为 644，`nginx -t` 通过。
+
+- **2026-11-25 场景展示 Three.js 真 3D 沙盘上线**：把「场景展示」从 SVG 伪 2.5D 重写为 Three.js 实景沙盘（`scene.js` 引入 `assets/vendor/three.module.min.js` + `OrbitControls.js`，经 importmap）。
+  - 建模：按真实 CAD 平面图重建——图1 L 形（北排双人/单人间 + 东侧窑洞列 + 南侧平房公共区）、图2 山字形（左翼三人间 + 中央大厅 + 右翼日间照料/治疗室）；矮墙、床、圆桌、长桌、沙发、厨卫体块用 `InstancedMesh` 绘制，带柔和阴影。
+  - 修复：家具坐标与房间共用同一世界坐标系（`furnish(r,X,Z,...)`，X/Z 把图纸坐标平移到场景中心），解决整排床飘到楼外的偏移 bug。
+  - 交互：拖动旋转、滚轮缩放、右键平移、开场自转（一碰即停）；文字标签始终正对屏幕（billboard）不变形；楼层切换、7 类筛选、30 款设备立牌、点立牌弹概况、跳详情页、键盘可达全部保留；不支持 WebGL 时回退平面图+点位。
+  - 移动端：按屏幕宽高比自动计算相机距离使整层入画，窄屏标签收成彩色圆点、点按照样弹概况。
+  - 验证：本地 Playwright 全通过（3D 拾取/筛选/缩放/切层/弹框，零 JS 报错）；桌面+375px 截图核对家具归位、楼外无漂浮、中文清晰。
+  - 部署：106 文件 rsync `--delete` 至 `/var/www/iot/`；线上备份 `~/iot-backup-20261125-3d.tgz`；`?v=20261125c`。复查：主页/详情/scene.js·css·data/vendor 全 200；主站 jxy/ycsl/kalakala 回归 200；线上 `scene.js` 含 `furnish(r,X,Z` 修复签名。
+
+- **2026-11-26 方案配置器自动旋转与案例页签顺序调整上线**：
+  - 行为：方案配置器与“场景展示”一致，默认缓慢自转；拖动或滚轮后停止，复位视角也停止；尊重 `prefers-reduced-motion`。
+  - 顺序：“方案配置参考”调整为第一个案例页签，“全域设备监控”调整为第二个，并改为按名称挂载配置器，避免后续排序造成索引错位。
+  - 修复：房间标签锚点由错误的 `room.z` 改为 `room.y`，五个房间名称可正常投影显示。
+  - 缓存：`solution-config.js` 引用升级为 `?v=20261126f`。
+  - 验证：9 项自动化测试通过；生产页确认首/次页签正确、3D 画布加载、5 个房间标签与 6 个安防点位可见、自动旋转生效、拖动后停止、无横向溢出、无控制台错误。
+  - 部署：仅更新 `index.html` 与 `solution-config.js`，线上备份 `~/iot-backup-20261126-192933.tar.gz`；文件权限 644，本地与线上 SHA-256 一致，首页及配置脚本均返回 HTTP 200。
+
+- **2026-11-28 09:49 院区数字孪生模块上线**：把南市街道康养中心 Three.js V3 作为独立模块接入官网，地址 `https://wisdomdance.cn/iot/nanshi/`，首页「场景展示」板块底部新增入口卡（`.twin-entry`）跳转。
+  - 架构：纯静态 ES module + 独立 importmap，`nanshi/vendor/` 内置 three **0.170**（min）+ OrbitControls + GLTFLoader + BufferGeometryUtils，与官网现有 r160 模块**隔离**，互不影响。
+  - 集成：V3 内核 `src/*.js` 原样迁移，仅改 3 处——去掉 Vite 专有的 `import './style.css'`、GLTF 路径改相对、`scenarios.json` 转 `scenarios.js`（原生 ESM 不支持 import JSON）；HTML 外壳与 `style.css` 全部重写为官网风格（宣纸米/朱砂红/宋体），DOM id 与 data 契约保持不变。
+  - 部署：线上备份 `~/iot-backup-20261128-094921.tgz`；上传 `index.html` + rsync `nanshi/`（18 文件约 2.8MB，未用 --delete 以保护其它目录）；目录 755 / 文件 644；nginx 未改。
+  - 验证：首页/新页/js/three/addons/css/gltf/贴图全 200；主站与 jxy/ycsl/kalakala 回归 200；线上浏览器实测场景就绪 368ms、轮椅 GLTF `loaded`、设备差异 0、座椅 42 座 0 错、9 视角切换、告警五阶段、首页入口点击跳转均正常，控制台零 error。
+
+- **2026-11-28 数字孪生模块易用性/性能优化上线**（阶段B 第一梯队 P3+P5+P2）：
+  - P5 易用性：新增首次进入 3 步引导浮层（`nanshi-guide-seen` localStorage 记忆，不重复打扰）；切到智能点位等视角时自动开启设备图层（内核已有）。
+  - P2 性能：移动端/小屏 `setPixelRatio` 上限 1.7→1.25、桌面→1.5；`IntersectionObserver` + `document.hidden` 离屏暂停渲染（暂停时消耗 delta 防恢复跳变）。
+  - P3 文档：新增 `nanshi/README.md`，明确 `countMismatches`/`seatingAudit` 为**只读属性非函数**，修正旧交接文档口径歧义。
+  - 部署：线上备份 `*-opt.tgz`；仅更新 `nanshi/index.html`、`style.css`、`src/main.js`、新增 `README.md`；本地与线上 main.js SHA-256 一致。线上浏览器实测引导/场景/视角全正常，零 error。
+  - 待后续：P1 写实化（PBR/精细模型，需授权素材）、P4 架构（main.js 拆分 + TypeScript + 自动化测试）。
+
+- **2026-11-28 10:35 设备点击 + 告警可读性重点优化上线**（应用户反馈"设备不能点、模拟场景看不清"）：
+  - 设备可点击：设备图层改为默认开启；每个设备加透明大热区（0.9m）+ InstancedMesh 红点标记（295 个合批成 2 个 draw call），点击通过 `instanceId` 反查设备信息；加 hover 手型光标。实测网格点击命中无线门磁/卫浴拉绳/接警声光等设备，右侧详情栏正确显示。
+  - 告警可读性：告警点改为三层扩散脉冲环 + 发光光柱；路线加粗发光主带 + 贴地投影线；护理员球体 + 光晕（出发/途中两阶段都显示）；新增场景内红色阶段文字浮层（如"3# 居室床头呼叫 / 4/5 到床旁核查"）；点击演示时相机自动聚焦告警点。
+  - 性能：InstancedMesh 合批后 draw call 约 9686（未合批前一度 10274）；像素比/离屏暂停优化保持。
+  - 部署：线上备份 `*-interaction.tgz`；仅更新 `nanshi/src/main.js`，本地/线上 SHA-256 一致（`53edef61…`）；线上实测设备点击、告警、零 error，HTTP 200。
+
+- **2026-11-28 10:55 门接地 + 网络中枢 + 布线示意上线**（应用户"门没接地、总机房是运营商主干入口、增加各区布线"）：
+  - 门接地：按各建筑地板顶面统一校正——3#/2# 房间门、1# 平房玻璃门、入口门楼栅条（原悬空 0.29m）、窑洞卫浴隔断、窑洞拱窗门扇（改坐窗台 sill 上）。
+  - 网络中枢：3# 监控室（3-C01）即总机房，新增 `buildNetworkHub()`：3 台 42U 机柜（核心交换/服务器/存储）、ODF 光纤配线架、运营商主干光缆入户（橙色管）、防火墙、UPS、配线区、中枢地台标识；均带点击说明，不计入 V1.3 295 件核数。
+  - 新增第 10 个视角「园区网络中枢」（`data-view=hub`），相机对角俯看机房全景，进入时自动开启布线图层；侧栏/移动 tab/详情页/计数 01/10 同步。
+  - 布线示意：新增独立 `cabling` 图层（默认关闭，侧栏可开关），橙色主干从总机房辐射大厅/护理站/窑洞两段/1#/入口，青色支线到各区机柜；线缆与节点可点击查看说明，明确"方案示意非施工路由"。拾取加 `firstVisibleHit()` 过滤隐藏图层对象。
+  - 部署：线上备份 `*-geo.tgz`；更新 main.js/index.html/style.css，SHA-256 一致（`e01c2908…`）；线上实测 10 视角、机房、布线自动开、设备 295、零 error，HTTP 200。
+
+## 待办 / 已知边界
+- 顶部"联系咨询"已接入真实电话：**19891412142（源头厂家销售）**，点击弹出联系卡片，支持一键拨打（`tel:`）与复制号码；主页导航/CTA/页脚、详情页导航/页脚均已接入。
+- 咨询留言目前存浏览器 localStorage（演示），**正式接收留言需接后端接口或表单服务**。
+- 场景仿真数据、JSON 接口为「示意」，非真实实时数据 / 以实际对接文档为准。
+- 场景展示布点为**方案示意**（按房间语义分配真实设备），非现场实际点位，页面已注明"实际点位以现场勘测为准"。底图来自用户提供的两张 CAD 平面图，已设计化为纸底线稿。
+- `/iot/` 下 js/css/webp/svg/png/jpg/ico/woff 等静态资源已配置 7 天 `public, immutable` 缓存；HTML 不缓存。改资源时同步更新 `?v=` 版本号。

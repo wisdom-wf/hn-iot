@@ -1,0 +1,105 @@
+/* ===== 场景展示 · Three.js 3D 沙盘设备布点 ===== */
+.scene{background:#fff;padding:96px 0 80px;border-top:1px solid var(--line)}
+.scene-head{max-width:1120px;margin:0 auto;padding:0 24px}
+.scene-head h2{font-size:clamp(32px,4.6vw,54px);font-weight:760;letter-spacing:-.045em;line-height:1.12}
+.scene-head p{margin-top:14px;font-size:16px;color:var(--soft);line-height:1.75;max-width:720px}
+
+/* A 封面：等距沙盘氛围图 */
+.scene-cover{max-width:1120px;margin:38px auto 0;padding:0 24px}
+.scene-cover-in{position:relative;height:300px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#FBFAF8,#EFEDE8);border:1px solid var(--line)}
+.scene-cover-in::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,250,248,.96) 0%,rgba(251,250,248,.72) 38%,rgba(251,250,248,0) 72%);pointer-events:none}
+.cover-plane{position:absolute;right:-4%;top:50%;width:62%;transform:translateY(-50%);opacity:.95}
+.cover-plane svg{width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.1))}
+.cover-copy{position:absolute;left:5%;top:50%;transform:translateY(-50%);z-index:2;max-width:46%}
+.cover-copy .k{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--cinnabar)}
+.cover-copy h3{font-size:clamp(24px,3.2vw,38px);font-weight:740;letter-spacing:-.03em;margin:12px 0 10px;line-height:1.2}
+.cover-copy p{font-size:14px;color:var(--soft);line-height:1.7}
+.cover-copy .cover-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
+.cover-copy .cover-tags span{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--soft)}
+
+/* 交互舞台 */
+.scene-stage{max-width:1120px;margin:26px auto 0;padding:0 24px}
+.scene-frame{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#FBFAF8,#EFEEEA);box-shadow:0 24px 60px rgba(60,50,40,.07)}
+.scene-toolbar{position:absolute;top:14px;left:14px;right:14px;z-index:30;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.scene-toolbar>*{pointer-events:auto}
+.sf-tab,.sf-chip,.sf-btn{font-family:var(--sans);font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--soft);transition:.2s;white-space:nowrap}
+.sf-tab:hover,.sf-chip:hover,.sf-btn:hover{border-color:var(--cinnabar);color:var(--ink)}
+.sf-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sf-chip.on{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.sf-btn:disabled{opacity:.4;cursor:default}
+.sf-sep{width:1px;height:20px;background:var(--line)}
+.sf-tools{margin-left:auto;display:flex;gap:5px;align-items:center}
+#sceneZoomLabel{font:600 12px var(--mono);color:var(--soft);min-width:40px;text-align:center}
+.sf-count{font-size:12px;color:var(--soft);white-space:nowrap}
+.sf-count b{color:var(--ink)}
+.scene-viewport{position:relative;width:100%;height:600px;overflow:hidden;cursor:grab;touch-action:none}
+.scene-viewport:active{cursor:grabbing}
+.scene-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+/* 投影标签层（房间名 + 设备立牌标签，始终面向屏幕） */
+.scene-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+.room-lab{position:absolute;left:0;top:0;font-size:11px;font-weight:600;color:#96907F;white-space:nowrap;letter-spacing:.02em;will-change:transform;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.pin-lab{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;box-shadow:0 6px 18px rgba(0,0,0,.1);cursor:pointer;font-family:var(--sans);transition:border-color .2s,box-shadow .2s;will-change:transform}
+.pin-lab i{width:7px;height:7px;border-radius:50%;background:var(--pin);flex:0 0 auto}
+.pin-lab b{font-size:10.5px;font-weight:600;color:var(--ink);max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.pin-lab:hover,.pin-lab.hot{border-color:var(--pin);box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.pin-lab:focus-visible{outline:2px solid var(--pin);outline-offset:2px}
+/* 窄屏：标签收为圆点，点按仍弹概况 */
+.scene-labels.compact .pin-lab{padding:7px;border-radius:50%}
+.scene-labels.compact .pin-lab i{width:9px;height:9px}
+.scene-labels.compact .pin-lab b{display:none}
+
+/* WebGL 回退：平面图 + 点位 */
+.scene-fallback{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:56px 20px 20px}
+.scene-fallback[hidden]{display:none}
+.scene-fallback-img{position:relative;max-width:100%;max-height:100%}
+.scene-fallback-img img{display:block;max-width:100%;max-height:520px;border-radius:12px;border:1px solid var(--line)}
+#sceneFallbackPins{position:absolute;inset:0}
+.fb-pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 7px;cursor:pointer;font-family:var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.fb-pin i{width:7px;height:7px;border-radius:50%;background:var(--pin)}
+.fb-pin span{font-size:10.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.fb-note{position:absolute;left:16px;bottom:12px;font-size:12px;color:var(--soft)}
+
+/* 预览弹框 */
+.scene-modal{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.scene-modal.open{display:flex;animation:smFade .2s ease}
+@keyframes smFade{from{opacity:0}to{opacity:1}}
+.sm-mask{position:absolute;inset:0;background:rgba(29,29,31,.5);backdrop-filter:blur(4px)}
+.sm-card{position:relative;width:min(440px,100%);background:#fff;border-radius:20px;padding:54px 26px 26px;box-shadow:0 30px 80px rgba(0,0,0,.28);animation:smRise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes smRise{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.sm-back{position:absolute;left:18px;top:16px;border:none;background:transparent;color:var(--soft);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;padding:6px 8px;border-radius:8px;transition:.2s;z-index:2}
+.sm-back:hover{background:var(--bg);color:var(--cinnabar)}
+.sm-top{display:flex;gap:18px;align-items:flex-start}
+.sm-img{width:112px;height:112px;flex:0 0 auto;background:var(--bg);border-radius:14px;display:grid;place-items:center;padding:10px}
+.sm-img img{width:100%;height:100%;object-fit:contain}
+.sm-info{flex:1;min-width:0}
+.sm-badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:9px}
+.sm-info h3{font-size:20px;font-weight:740;letter-spacing:-.02em;line-height:1.3}
+.sm-model{font:500 12px var(--mono);color:var(--soft);margin-top:6px;word-break:break-all}
+.sm-room{margin-top:12px;font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center}
+.sm-room::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cinnabar);flex:0 0 auto}
+.sm-desc{margin-top:16px;font-size:13px;color:var(--soft);line-height:1.7;border-top:1px solid var(--line);padding-top:16px;max-height:84px;overflow:hidden}
+.sm-actions{display:flex;justify-content:flex-end;margin-top:20px}
+.sm-btn{text-align:center;padding:12px 26px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;display:inline-block;font-family:var(--sans)}
+.sm-btn.primary{background:var(--cinnabar);color:#fff;border:1px solid var(--cinnabar)}
+.sm-btn.primary:hover{background:#a83825}
+.sm-note{margin-top:14px;font-size:12px;color:var(--soft);line-height:1.5}
+
+.scene-foot{max-width:1120px;margin:16px auto 0;padding:0 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.scene-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.scene-legend .i{display:flex;gap:6px;align-items:center}
+.scene-legend .sw{width:9px;height:9px;border-radius:50%}
+.scene-note{max-width:1120px;margin:12px auto 0;padding:0 24px;font-size:14px;color:var(--soft);line-height:1.6}
+
+@media(max-width:900px){
+  .scene{padding:64px 0 56px}
+  .scene-viewport{height:460px}
+  .scene-toolbar{gap:5px}
+  .sf-tab,.sf-chip,.sf-btn{padding:7px 9px;font-size:12px}
+  .sf-count{display:none}
+  .cover-plane{width:100%;opacity:.55}
+  .cover-copy{max-width:82%}
+  .scene-cover-in{height:250px}
+  .room-lab{font-size:10px}
+  .pin-lab b{max-width:64px}
+}

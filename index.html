@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>红泥物联 · 睡个好觉，有人替你守着</title>
+<meta name="description" content="红泥物联——86 款适老化智能终端，8 大产品体系。以睡眠监测为起点，覆盖健康监测、紧急呼救、精准定位与无障碍生活。为照护而生的软硬一体方案。">
+<link rel="canonical" href="https://wisdomdance.cn/iot/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="红泥物联 · 睡个好觉，有人替你守着">
+<meta property="og:description" content="86 款适老化智能终端，8 大产品体系，覆盖睡眠监测、健康监测、紧急呼救、精准定位与无障碍生活。">
+<meta property="og:url" content="https://wisdomdance.cn/iot/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F5F7;--paper:#FBFAF8;--white:#FFFFFF;
+    --ink:#1D1D1F;--soft:#5A5A5E;--faint:#6E6E73;
+    --cinnabar:#C4452F;--cinnabar-d:var(--cinnabar-d);--cinnabar-l:#D98254;--jade:#2E8B79;--line:#E5E5EA;
+    --sans:"Inter","Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    --serif:"Noto Serif SC","Songti SC",SimSun,serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+    --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  }
+  h1,h2,h3,h4{font-family:var(--serif)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:hidden;scroll-padding-top:76px}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100vw;padding-top:60px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:inherit;text-decoration:none}
+
+  /* ===== NAV ===== */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;background:rgba(245,245,247,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+  .logo .seal{width:27px;height:27px;background:var(--cinnabar);border-radius:6px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;font-family:"Noto Serif SC","Songti SC",serif}
+  .nav-links{display:flex;gap:26px;font-size:15px;color:#3A3A3C;font-weight:500}
+  .nav-links a{transition:color .2s;white-space:nowrap}.nav-links a:hover{color:var(--cinnabar)}
+  .nav-links a.hot{color:var(--cinnabar);font-weight:700}
+  .nav-cta{background:var(--ink);color:#fff;font-size:14px;padding:10px 22px;border-radius:22px;font-weight:600;transition:.25s;border:none;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .nav-cta:hover{background:var(--cinnabar)}
+  .burger{display:none;width:34px;height:34px;border:none;background:transparent;cursor:pointer;flex-direction:column;justify-content:center;gap:5px}
+  .burger span{display:block;width:20px;height:1.5px;background:var(--ink);margin:0 auto}
+  .mobile-menu{display:none;position:absolute;top:60px;left:0;right:0;background:rgba(245,245,247,.98);backdrop-filter:blur(20px);padding:10px 24px 20px;border-bottom:1px solid var(--line)}
+  .mobile-menu.open{display:block}
+  .mobile-menu a{display:block;padding:13px 0;font-size:16px;border-bottom:1px solid var(--line)}
+  .mobile-menu a.hot{color:var(--cinnabar);font-weight:600}
+
+  /* ===== HERO ===== */
+  .hero{position:relative;padding:80px 0 0;text-align:center;overflow:hidden}
+  .hero .amb{position:absolute;top:-160px;left:50%;transform:translateX(-50%);width:900px;height:620px;border-radius:50%;background:radial-gradient(ellipse,rgba(217,130,84,.13),rgba(196,69,47,.05) 42%,transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:2}
+  .kicker{color:var(--cinnabar);font-size:12px;font-weight:700;letter-spacing:.14em}
+  .hero h1{font-size:clamp(44px,7.4vw,88px);font-weight:800;letter-spacing:-.055em;line-height:1.05;margin:20px auto 0;max-width:940px}
+  .hero h1 .em{background:linear-gradient(100deg,#C4452F,#D98254);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .sub{font-size:clamp(16px,2.1vw,20px);color:var(--soft);margin:24px auto 0;max-width:600px;line-height:1.6}
+  .hero .links{margin-top:28px;display:flex;gap:30px;justify-content:center;font-size:15px;font-weight:500}
+  .hero .links a{color:var(--cinnabar);display:flex;align-items:center;gap:6px}
+  .hero .links a .arw{width:16px;height:16px;transition:transform .25s}
+  .hero .links a:hover .arw{transform:translateX(4px)}
+
+  .stage-wrap{position:relative;max-width:1120px;margin:52px auto 0;padding:0 24px;z-index:2}
+  .stage{position:relative;height:clamp(360px,52vw,560px);border-radius:32px;overflow:hidden;background:linear-gradient(165deg,#FCFBF9 0%,#F0EEE9 55%,#E9E6E0 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03)}
+  .stage .halo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:74%;height:74%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 68%)}
+  .stage .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 72%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 72%)}
+  .stage .hero-product{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(280px,44vw,460px);height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:24px;background:#fff;box-shadow:0 28px 56px rgba(60,40,30,.14),0 2px 8px rgba(0,0,0,.04);animation:float 7s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-52%)}}
+  .stage .wave{position:absolute;left:8%;bottom:16%;width:84%;height:56px;opacity:.5}
+
+  .floats{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1000px;margin:-46px auto 0;padding:0 24px}
+  .float{background:rgba(255,255,255,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(0,0,0,.05);border-radius:16px;padding:16px 18px;text-align:left;box-shadow:0 14px 34px rgba(0,0,0,.06)}
+  .float .lab{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px}
+  .float .lab .pip{width:6px;height:6px;border-radius:50%;background:var(--jade)}
+  .float .val{font-size:27px;font-weight:700;letter-spacing:-.03em;margin-top:5px;font-variant-numeric:tabular-nums}
+  .float .val small{font-size:13px;font-weight:500;color:var(--soft);margin-left:2px}
+  .float .val.jade{color:var(--jade)}.float .val.cin{color:var(--cinnabar)}
+  .floats-note{max-width:1000px;margin:14px auto 0;padding:0 24px;text-align:center;font-size:12px;color:var(--soft)}
+
+  /* ===== SLEEP TIMELINE (signature) ===== */
+  .sleepviz{padding:clamp(70px,9vw,110px) 0 0}
+  .viz-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+  .viz-head h2{font-size:clamp(26px,3.6vw,40px);font-weight:700;letter-spacing:-.035em}
+  .viz-head p{font-size:14px;color:var(--soft);margin-top:8px;max-width:520px;line-height:1.7}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .viz-card{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:24px 26px 18px;position:relative}
+  #sleepChart{width:100%;height:190px;display:block;cursor:crosshair}
+  .viz-tip{position:absolute;top:16px;right:20px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;opacity:0;transition:opacity .18s;pointer-events:none;white-space:nowrap}
+  .viz-tip b{font-weight:600}.viz-tip .t{color:#A8A8AD;font-family:var(--mono);font-size:12px}
+  .viz-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--ink);opacity:.7;margin-top:6px;padding:0 2px}
+  .viz-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+  .viz-stats div{text-align:center}
+  .viz-stats .n{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .viz-stats .n small{font-size:12px;color:var(--soft);font-weight:500}
+  .viz-stats .l{font-size:12px;color:var(--soft);margin-top:3px}
+  .viz-note{font-size:12px;color:var(--soft);margin-top:12px;text-align:right}
+
+  /* ===== STATS ===== */
+  .strip{background:var(--white);padding:64px 0;margin-top:84px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .strip-in{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+  .strip .n{font-size:clamp(38px,5vw,58px);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+  .strip .n span{font-size:.4em;color:var(--cinnabar);margin-left:3px}
+  .strip .t{font-size:14px;color:var(--soft);margin-top:8px}
+
+  /* ===== STATEMENT ===== */
+  .statement{padding:clamp(84px,11vw,132px) 0;text-align:center}
+  .statement h2{font-size:clamp(30px,4.6vw,54px);font-weight:700;letter-spacing:-.04em;line-height:1.16;max-width:860px;margin:0 auto}
+  .statement h2 em{font-style:normal;color:var(--cinnabar)}
+  .statement p{margin:24px auto 0;max-width:560px;font-size:16px;color:var(--soft);line-height:1.8}
+
+  /* ===== SLEEP ZONE ===== */
+  .sleepzone{padding:clamp(76px,9vw,116px) 0;background:linear-gradient(180deg,var(--paper),#F4F1EC)}
+  .sz-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+  .sz-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--cinnabar);border:1px solid rgba(196,69,47,.3);padding:5px 11px;border-radius:20px;margin-bottom:14px}
+  .sz-head h2{font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.04em}
+  .sz-head p{font-size:15px;color:var(--soft);max-width:430px;line-height:1.7}
+  .sz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .sz-card{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:18px;overflow:hidden;transition:transform .35s,box-shadow .35s}
+  .sz-card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(60,40,30,.1)}
+  .sz-card .ph{height:180px;background:linear-gradient(160deg,#FBFBFC,#EFEFF2);display:grid;place-items:center;overflow:hidden}
+  .sz-card .ph img{width:100%;height:100%;object-fit:contain;padding:14px}
+  .sz-card .bd{padding:18px 20px 20px}
+  .sz-card .bd .model{font-family:var(--mono);font-size:12px;color:var(--cinnabar);letter-spacing:.03em}
+  .sz-card .bd h4{font-size:17px;font-weight:600;margin-top:7px;line-height:1.35}
+  .sz-card .bd p{font-size:14px;color:var(--soft);line-height:1.65;margin-top:8px;min-height:38px}
+  .sz-card .bd .more{font-size:13px;color:var(--cinnabar-d);font-weight:600;margin-top:10px}
+  .sz-card:hover .bd .more{color:var(--cinnabar-d)}
+  .sz-feature{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid rgba(0,0,0,.04);border-radius:18px;overflow:hidden;background:#fff}
+  .sz-feature .img{background:linear-gradient(150deg,#F2F0EC,#E7E3DC);display:grid;place-items:center;min-height:260px;overflow:hidden}
+  .sz-feature .img img{width:80%;max-height:240px;object-fit:contain}
+  .sz-feature .txt{padding:38px 40px;display:flex;flex-direction:column;justify-content:center}
+  .sz-feature .txt h3{font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.2}
+  .sz-feature .txt p{font-size:14px;color:var(--soft);line-height:1.8;margin-top:14px}
+  .sz-feature .txt ul{list-style:none;margin-top:18px;display:grid;gap:9px}
+  .sz-feature .txt li{font-size:14px;color:#3A3A3C;display:flex;align-items:center;gap:9px}
+  .sz-feature .txt li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--jade);flex:0 0 auto}
+
+  /* ===== CAPABILITIES BENTO ===== */
+  .bento{padding:clamp(84px,10vw,124px) 0}
+  .bento-head{margin-bottom:38px}
+  .bento-head h2{font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.04em}
+  .bento-head p{font-size:15px;color:var(--soft);margin-top:10px;max-width:560px;line-height:1.7}
+  .bento-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .bi{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px;position:relative;overflow:hidden;transition:transform .35s,box-shadow .35s}
+  .bi:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.06)}
+  .bi.lg{grid-column:span 4;min-height:280px}.bi.sm{grid-column:span 2;min-height:280px}
+  .bi .ic{width:46px;height:46px;border-radius:12px;background:#F4F4F6;display:grid;place-items:center;margin-bottom:22px}
+  .bi .ic svg{width:24px;height:24px;stroke:var(--ic-c,var(--cinnabar))}
+  .bi h3{font-size:21px;font-weight:700;letter-spacing:-.02em}
+  .bi p{font-size:14px;color:var(--soft);line-height:1.75;margin-top:10px;max-width:440px}
+  .bi .mini-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .bi .mini-tags span{font-size:12px;color:var(--soft);background:var(--bg);border-radius:16px;padding:6px 11px}
+  .bi.lg .bgword{position:absolute;right:-8px;bottom:-30px;font-size:150px;font-weight:800;color:rgba(196,69,47,.045);letter-spacing:-.06em;line-height:1;pointer-events:none}
+
+  /* ===== CATALOG ===== */
+  .catalog{background:var(--white);padding:clamp(80px,10vw,124px) 0}
+  .catalog-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+  .catalog-head h2{font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.04em}
+  .catalog-head p{font-size:15px;color:var(--soft);max-width:460px;line-height:1.7}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:30px;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{height:0}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--soft);font-family:var(--sans);font-size:13px;font-weight:500;padding:10px 17px;border-radius:24px;cursor:pointer;transition:.25s;display:flex;align-items:center;gap:8px}
+  .tab:hover{border-color:#c9c9ce}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab .num{font-family:var(--mono);font-size:12px;color:var(--ink);opacity:.85}
+  .tab.hot{border-color:rgba(196,69,47,.4);color:var(--cinnabar)}
+  .tab.hot.active{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+  .panel{display:none;animation:fade .4s ease}.panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .panel-meta{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .panel-meta .count{font-family:var(--mono);font-size:13px;color:var(--cinnabar)}
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .products.cols-2{grid-template-columns:repeat(2,1fr)}
+  .products.cols-3{grid-template-columns:repeat(3,1fr)}
+  .prod{background:var(--bg);border-radius:16px;padding:14px 14px 16px;transition:transform .28s,box-shadow .28s;display:flex;flex-direction:column}
+  .prod:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.08)}
+  .prod .pimg{height:118px;background:#fff;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;margin-bottom:12px;overflow:hidden}
+  .prod .pimg img{width:100%;height:100%;object-fit:contain;padding:6px}
+  .prod .pname{font-size:13.5px;font-weight:600;line-height:1.35;min-height:36px}
+  .prod .pdesc{font-size:14px;color:var(--soft);margin-top:6px;line-height:1.55;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .prod .pmodel{font-family:var(--mono);font-size:12px;color:var(--cinnabar);margin-top:10px;border-top:1px solid var(--line);padding-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prod:hover .pmodel{color:var(--cinnabar-d)}
+
+  /* ===== PLATFORM ===== */
+  .plats{padding:clamp(84px,10vw,116px) 0}
+  .plats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+  .plat{border:1px solid var(--line);border-radius:20px;padding:32px 30px;background:var(--white)}
+  .plat .n{font-family:var(--mono);font-size:12px;color:var(--cinnabar);letter-spacing:.1em}
+  .plat .ic{width:42px;height:42px;border-radius:11px;background:#F4F4F6;display:grid;place-items:center;margin:18px 0}
+  .plat .ic svg{width:22px;height:22px;stroke:var(--ic-c,var(--cinnabar))}
+  .plat h4{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .plat p{font-size:14px;color:var(--soft);line-height:1.75;margin-top:10px}
+
+  /* ===== CASES ===== */
+  .cases{background:var(--white);padding:clamp(80px,10vw,124px) 0}
+  .cases-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:32px}
+  .cases-head h2{font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.04em}
+  .cases-head p{font-size:15px;color:var(--soft);max-width:560px;line-height:1.7;margin-top:10px}
+  .case-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:24px;-webkit-overflow-scrolling:touch}
+  .case-tabs::-webkit-scrollbar{height:0}
+  .case-tab{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--soft);font-family:var(--sans);font-size:14px;font-weight:500;padding:11px 18px;border-radius:24px;cursor:pointer;transition:.25s;display:flex;align-items:center;gap:8px}
+  .case-tab:hover{border-color:#c9c9ce}
+  .case-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .case-tab .idx{font-family:var(--mono);font-size:12px;color:var(--ink)}
+  .case-tab.active .idx{color:#fff}
+  .case-view{display:none;animation:fade .4s ease}
+  .case-view.active{display:block}
+  .case-frame{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative;overflow:hidden}
+  .case-frame img{width:100%;height:auto;display:block;border-radius:10px;background:#0B1626}
+  .case-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-top:20px}
+  .case-meta .ct{flex:1;min-width:260px}
+  .case-meta .ct h3{font-size:21px;font-weight:700;letter-spacing:-.02em}
+  .case-meta .ct p{font-size:14px;color:var(--soft);line-height:1.75;margin-top:8px;max-width:640px}
+  .case-meta .stat{display:flex;gap:26px;flex-wrap:wrap}
+  .case-meta .stat div{text-align:left}
+  .case-meta .stat b{font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--jade);font-variant-numeric:tabular-nums;display:block}
+  .case-meta .stat span{font-size:13px;color:var(--soft);display:block;margin-top:2px}
+  .case-note{margin-top:22px;padding:14px 18px;background:rgba(196,69,47,.06);border-left:3px solid var(--cinnabar);border-radius:0 10px 10px 0;font-size:14px;color:#5A5A5E;line-height:1.7}
+
+  /* ===== SERVICE ===== */
+  .service{background:var(--white);padding:clamp(76px,9vw,110px) 0}
+  .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:34px}
+  .svc{background:var(--white);padding:34px 30px}
+  .svc .n{font-size:clamp(32px,4vw,44px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .svc .n small{font-size:.4em;color:var(--cinnabar);margin-left:4px}
+  .svc h4{font-size:16px;font-weight:600;margin:10px 0 7px}
+  .svc p{font-size:14px;color:var(--soft);line-height:1.8}
+  .svc-note{margin-top:18px;font-size:14px;color:var(--soft);line-height:1.9}
+
+  /* ===== CTA / FOOTER ===== */
+  .cta{text-align:center;padding:clamp(90px,12vw,140px) 0}
+  .cta h2{font-size:clamp(32px,5vw,56px);font-weight:700;letter-spacing:-.04em}
+  .cta p{color:var(--soft);font-size:16px;margin:16px 0 30px}
+  .cta a.btn,.cta button.btn{display:inline-block;background:var(--cinnabar);color:#fff;font-size:15px;font-weight:500;padding:15px 34px;border-radius:30px;transition:.3s;border:none;cursor:pointer;font-family:var(--sans)}
+  .cta a.btn:hover,.cta button.btn:hover{background:var(--cinnabar-d);transform:scale(1.03)}
+  .cta .ph{display:block;margin-top:18px;font-size:13px;color:#5A5A5E}
+  footer{background:#1D1D1F;color:#86868B;padding:54px 0 38px;font-size:12px}
+  .foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:28px;padding-bottom:30px;border-bottom:1px solid #2A2A2D}
+  .foot-in b{color:#D2D2D7;font-weight:500;font-size:14px}
+  .foot-col h5{color:#D2D2D7;font-size:12px;font-weight:600;margin-bottom:12px}
+  .foot-col a,.foot-col span{display:block;padding:4px 0;color:#86868B;transition:color .2s}
+  .foot-col a:hover{color:#fff}
+  .foot-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:24px;font-size:12px}
+
+  /* ===== 院区数字孪生入口卡 ===== */
+  .twin-entry{display:flex;align-items:center;gap:26px;max-width:1120px;margin:26px auto 0;padding:22px 26px;background:linear-gradient(100deg,#FBF1EC 0%,#FBFAF8 46%,#fff 100%);border:1px solid #EAD3C7;border-radius:18px;transition:transform .25s,box-shadow .25s,border-color .25s}
+  .twin-entry:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(196,69,47,.1);border-color:var(--cinnabar)}
+  .te-art{width:180px;flex:0 0 180px}.te-art svg{width:100%;height:auto;filter:drop-shadow(0 8px 16px rgba(120,80,50,.12))}
+  .te-copy{flex:1;min-width:0}.te-k{font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--cinnabar)}
+  .te-copy h3{font-family:var(--serif);font-size:clamp(19px,2.4vw,27px);font-weight:700;letter-spacing:-.02em;margin:8px 0 8px;line-height:1.3}
+  .te-copy p{font-size:13.5px;color:var(--soft);line-height:1.7;max-width:620px}
+  .te-cta{flex:0 0 auto;font-size:14px;font-weight:600;color:#fff;background:var(--cinnabar);padding:12px 22px;border-radius:24px;white-space:nowrap;transition:.25s}
+  .twin-entry:hover .te-cta{background:var(--cinnabar-d,#A83825)}
+  @media(max-width:820px){.twin-entry{gap:14px;padding:18px;flex-wrap:wrap}.te-art{width:120px;flex:0 0 120px}.te-cta{width:100%;text-align:center}}
+  @media(max-width:520px){.te-art{display:none}.te-copy h3{font-size:20px}}
+
+  /* ===== ENTRANCE：一次编排好的首屏载入，其余内容默认可见 ===== */
+  .rv{opacity:1;transform:none}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .hero .kicker{animation:rise .8s cubic-bezier(.16,1,.3,1) .05s both}
+  .hero h1{animation:rise .85s cubic-bezier(.16,1,.3,1) .14s both}
+  .hero .sub{animation:rise .8s cubic-bezier(.16,1,.3,1) .24s both}
+  .hero .links{animation:rise .8s cubic-bezier(.16,1,.3,1) .32s both}
+  .stage-wrap{animation:rise 1s cubic-bezier(.16,1,.3,1) .4s both}
+  .floats{animation:rise .9s cubic-bezier(.16,1,.3,1) .55s both}
+
+  @media(max-width:900px){
+    .nav-links{display:none}.burger{display:flex}
+    .nav-cta{font-size:13px;padding:9px 15px}
+    .floats{grid-template-columns:repeat(2,1fr);margin-top:-30px}
+    .strip-in{grid-template-columns:repeat(2,1fr);gap:30px}
+    .sz-grid{grid-template-columns:repeat(2,1fr)}
+    .sz-feature{grid-template-columns:1fr}.sz-feature .img{min-height:220px}
+    .bento-grid{grid-template-columns:repeat(2,1fr)}.bi.lg,.bi.sm{grid-column:span 1;min-height:230px}
+    .products,.products.cols-3{grid-template-columns:repeat(2,1fr)}
+    .plats-grid{grid-template-columns:1fr}.svc-grid{grid-template-columns:1fr}
+    .viz-stats{grid-template-columns:repeat(2,1fr);gap:16px}
+  }
+  @media(max-width:560px){
+    .hero{padding-top:58px}.hero h1{font-size:39px;letter-spacing:-.045em}
+    .hero .sub{font-size:15px;line-height:1.7}.hero .links{font-size:13px;gap:18px;flex-wrap:wrap}
+    .stage{height:290px;border-radius:22px}.hero-product{width:78%}
+    .stage .wave{display:none}
+    .floats{gap:10px}.float{padding:13px 14px}.float .val{font-size:22px}
+    .sz-grid{grid-template-columns:1fr}
+    .bento-grid{grid-template-columns:1fr}
+    .viz-card{padding:16px 14px}#sleepChart{height:150px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#top"><span class="seal">红</span>红泥物联</a>
+    <div class="nav-links">
+      <a href="#sleep" class="hot">睡眠监测</a>
+      <a href="#catalog">产品体系</a>
+      <a href="#capability">核心能力</a>
+      <a href="#platform">平台能力</a>
+      <a href="#scene">场景展示</a>
+      <a href="#cases">机构案例</a>
+      <a href="#service">服务保障</a>
+    </div>
+    <button class="nav-cta" id="navContact" type="button">联系咨询</button>
+    <button class="burger" id="burger" aria-label="菜单"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#sleep" class="hot">睡眠监测</a><a href="#catalog">产品体系</a><a href="#capability">核心能力</a><a href="#platform">平台能力</a><a href="#scene">场景展示</a><a href="#cases">机构案例</a><a href="#service">服务保障</a><a href="#" id="mobileContact">联系咨询</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="amb"></div>
+  <div class="wrap">
+    <div class="kicker rv">HONGNI IOT · 适老化智能产品体系 2026</div>
+    <h1 class="rv">睡个好觉，<br><span class="em">有人替你守着。</span></h1>
+    <p class="sub rv">从一张睡眠监测垫开始，86 款智能终端照看长辈的每一次呼吸、每一次心跳、每一个夜晚。<br>把复杂的技术，做成长辈愿意用、子女看得懂的日常。</p>
+    <div class="links rv">
+      <a href="#sleep">看睡眠监测设备 <svg class="arw" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+      <a href="#catalog">浏览全部 86 款 <svg class="arw" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+    </div>
+  </div>
+  <div class="stage-wrap rv">
+    <div class="stage">
+      <div class="halo"></div><div class="grid"></div>
+      <img class="hero-product" src="assets/devices/dev038.webp" alt="智能睡眠健康监测仪">
+      <svg class="wave" viewBox="0 0 800 56" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#2E8B79" stop-opacity="0"/><stop offset=".5" stop-color="#2E8B79" stop-opacity=".9"/><stop offset="1" stop-color="#2E8B79" stop-opacity="0"/></linearGradient></defs>
+        <path d="M0 28 Q40 28 60 28 T110 28 T160 20 T200 36 T250 14 T300 42 T350 22 T400 30 T450 10 T500 46 T550 24 T600 32 T650 18 T700 38 T750 28 T800 28" fill="none" stroke="url(#wg)" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="floats rv">
+    <div class="float"><div class="lab"><span class="pip"></span>昨夜睡眠时长</div><div class="val jade">7<small>小时</small> 42<small>分</small></div></div>
+    <div class="float"><div class="lab"><span class="pip" style="background:var(--cinnabar)"></span>夜间平均心率</div><div class="val">68 <small>bpm</small></div></div>
+    <div class="float"><div class="lab"><span class="pip"></span>呼吸频率</div><div class="val">16 <small>次/分</small></div></div>
+    <div class="float"><div class="lab"><span class="pip" style="background:var(--cinnabar)"></span>离床告警</div><div class="val cin">0 <small>次</small></div></div>
+  </div>
+  <p class="floats-note">※ 以上体征为界面示意数据，用于展示报告形态</p>
+</header>
+
+<!-- SLEEP TIMELINE -->
+<section class="sleepviz wrap" id="sleep-data">
+  <div class="viz-head rv">
+    <div><h2>一夜睡眠，看得见。</h2><p>睡眠监测垫整夜采集心率、呼吸与体动，自动生成睡眠分期报告。异常离床、呼吸暂停即时告警，子女在手机端就能看到。</p></div>
+    <div class="legend rv">
+      <span><i style="background:#2E8B79"></i>深睡</span>
+      <span><i style="background:#6FB5A6"></i>浅睡</span>
+      <span><i style="background:#D98254"></i>快速眼动</span>
+      <span><i style="background:#C9C9CE"></i>清醒</span>
+    </div>
+  </div>
+  <div class="viz-card rv">
+    <div class="viz-tip" id="vizTip"></div>
+    <svg id="sleepChart" viewBox="0 0 1000 190" preserveAspectRatio="none"></svg>
+    <div class="viz-axis"><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span><span>07:00</span></div>
+    <div class="viz-stats">
+      <div><div class="n">1<small>h</small> 58<small>m</small></div><div class="l">深睡时长</div></div>
+      <div><div class="n">4<small>h</small> 12<small>m</small></div><div class="l">浅睡时长</div></div>
+      <div><div class="n">1<small>h</small> 15<small>m</small></div><div class="l">快速眼动</div></div>
+      <div><div class="n">1 <small>次</small></div><div class="l">夜间醒来</div></div>
+    </div>
+    <div class="viz-note">* 界面示意数据，用于展示报告形态</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="strip">
+  <div class="wrap strip-in">
+    <div class="rv"><div class="n" data-num="86">86<span>款</span></div><div class="t">在册智能终端</div></div>
+    <div class="rv"><div class="n" data-num="8">8<span>大</span></div><div class="t">产品体系</div></div>
+    <div class="rv"><div class="n" data-num="14">14<span>月</span></div><div class="t">整机保修</div></div>
+    <div class="rv"><div class="n">4G<span>·</span></div><div class="t">全网通 + NB-IoT</div></div>
+  </div>
+</section>
+
+<!-- STATEMENT -->
+<section class="statement wrap rv">
+  <h2>你睡着的每个夜晚，<br><em>它都醒着。</em></h2>
+  <p>一次呼吸暂停、一次夜间离床、一次心率异常——每一个需要被关心的瞬间，都有设备替你先看一眼，再告诉家人。</p>
+</section>
+
+<!-- SLEEP ZONE -->
+<section class="sleepzone" id="sleep">
+  <div class="wrap">
+    <div class="sz-head rv">
+      <div>
+        <span class="sz-tag">睡眠监测 · 重点推荐</span>
+        <h2>为睡眠而生的设备</h2>
+      </div>
+      <p>从整夜睡眠分期监测，到睡眠呼吸与心电，再到低频助眠治疗——把睡眠这件事，交给专业设备。</p>
+    </div>
+    <div class="sz-grid" id="sleepGrid"></div>
+    <div class="sz-feature rv">
+      <div class="img"><img src="assets/devices/dev038.webp" alt="智能睡眠健康监测仪"></div>
+      <div class="txt">
+        <h3>LZ2101 智能睡眠健康监测仪</h3>
+        <p>无需穿戴，睡前躺在垫上即可开始监测。整夜采集心率、呼吸率与体动数据，生成可视化睡眠分期报告，异常离床与呼吸风险实时推送给家属。</p>
+        <ul>
+          <li>WiFi / 4G 双版本，居家与机构都能用</li>
+          <li>非接触式监测，不打扰长辈睡眠</li>
+          <li>睡眠分期报告 + 健康趋势长期留存</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section class="bento wrap" id="capability">
+  <div class="bento-head rv">
+    <h2>为照护而生的核心能力</h2>
+    <p>不是功能的堆叠，而是围绕长辈日常的一个个具体问题，给出恰好管用的答案。</p>
+  </div>
+  <div class="bento-grid">
+    <div class="bi lg rv">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
+      <h3>全天候健康监测</h3>
+      <p>睡眠、心率、血氧、血压、心电与体动持续采集。数据汇入医养平台，异常自动上报，健康趋势一目了然。</p>
+      <div class="mini-tags"><span>睡眠分期</span><span>心率血氧</span><span>血压心电</span><span>体动分析</span></div>
+      
+    </div>
+    <div class="bi sm rv">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div>
+      <h3>一键紧急呼救</h3>
+      <p>SOS 物理按键、方言语音呼救、跌倒雷达自动识别，电话、短信、微信、平台多端同时接警。</p>
+    </div>
+    <div class="bi sm rv">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" style="--ic-c:var(--jade)" stroke-width="1.8"><circle cx="12" cy="10" r="3"/><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12z"/></svg></div>
+      <h3>多重精准定位</h3>
+      <p>GPS、北斗、AGPS、WiFi、基站五重定位，历史轨迹回放与电子围栏，走失即刻预警。</p>
+    </div>
+    <div class="bi lg rv">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" style="--ic-c:var(--jade)" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+      <h3>软硬一体平台</h3>
+      <p>设备只是开始。医养 SaaS、ISV 开放 API、MCU 开发者平台三层能力，让数据无缝接入已有系统。</p>
+      <div class="mini-tags"><span>医养 SaaS</span><span>ISV 开放 API</span><span>MCU 开发者平台</span></div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section class="catalog" id="catalog">
+  <div class="wrap">
+    <div class="catalog-head rv">
+      <div><h2>8 大产品体系</h2><p style="margin-top:12px">86 款终端，按照护场景分类。睡眠监测放在最前，点选标签查看各体系的代表机型。</p></div>
+    </div>
+    <div class="tabs rv" id="tabs" role="tablist"></div>
+    <div id="panels"></div>
+  </div>
+</section>
+
+<!-- PLATFORM -->
+<section class="plats wrap" id="platform">
+  <div class="rv"><h2 class="bento-head" style="font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.04em;margin:0">不止于硬件</h2><p class="bento-head" style="font-size:15px;color:var(--soft);margin-top:10px">三层开放能力，让数据真正进入医养机构与集成商自己的系统。</p></div>
+  <div class="plats-grid">
+    <div class="plat rv"><div class="n">PLATFORM 01</div><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div><h4>医养 SaaS 平台</h4><p>设备管理、告警中枢、健康档案与家属看护一体化工作台。</p></div>
+    <div class="plat rv"><div class="n">PLATFORM 02</div><div class="ic"><svg viewBox="0 0 24 24" fill="none" style="--ic-c:var(--jade)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></div><h4>ISV 开放 API</h4><p>标准化接口，供第三方软件快速接入设备数据与告警能力。</p></div>
+    <div class="plat rv"><div class="n">PLATFORM 03</div><div class="ic"><svg viewBox="0 0 24 24" fill="none" style="--ic-c:var(--jade)" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div><h4>MCU 开发者平台</h4><p>硬件底层对接规范，支持 ODM 与定制机型快速量产落地。</p></div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="cases" id="cases">
+  <div class="wrap">
+    <div class="cases-head rv">
+      <div>
+        <h2>养老机构案例</h2>
+        <p>从设备接入到平台运营，看看系统在真实养老机构里是怎么跑起来的。点选下方标签查看不同场景。</p>
+      </div>
+    </div>
+    <div class="case-tabs rv" id="caseTabs" role="tablist"></div>
+    <div id="caseViews"></div>
+    <p class="case-note rv">※ 案例界面与平台统计数字为系统能力演示示意（累计接入口径，非本目录 86 款机型），具体配置与报价请咨询商务。</p>
+  </div>
+</section>
+
+<!-- SCENE · 场景展示 -->
+<section class="scene" id="scene">
+  <div class="scene-head rv">
+    <h2>看得见的布点，摸得着的守护。</h2>
+    <p>把设备放回真实的照护现场。按两张园区平面图重建的可旋转 3D 沙盘，30 款智能终端各就其位——点开任意立牌查看设备概况，再决定是否深入详情。</p>
+  </div>
+
+  <!-- A 封面：等距沙盘 -->
+  <div class="scene-cover rv">
+    <div class="scene-cover-in">
+      <div class="cover-plane" aria-hidden="true">
+        <svg viewBox="0 0 620 320">
+          <polygon points="80,224 300,224 362,152 142,152" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5"/>
+          <polygon points="320,224 520,224 582,152 382,152" fill="#F7F5F0" stroke="#E5E5EA" stroke-width="1.5"/>
+          <polygon points="200,124 400,124 452,62 252,62" fill="#FFFFFF" stroke="#E5E5EA" stroke-width="1.5"/>
+          <circle cx="170" cy="188" r="9" fill="#C4452F" stroke="#fff" stroke-width="3"/>
+          <circle cx="250" cy="180" r="9" fill="#2E8B79" stroke="#fff" stroke-width="3"/>
+          <circle cx="380" cy="188" r="9" fill="#D98254" stroke="#fff" stroke-width="3"/>
+          <circle cx="470" cy="180" r="9" fill="#5A5A5E" stroke="#fff" stroke-width="3"/>
+          <circle cx="300" cy="94" r="9" fill="#C4452F" stroke="#fff" stroke-width="3"/>
+          <circle cx="380" cy="90" r="9" fill="#2E8B79" stroke="#fff" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="cover-copy">
+        <div class="k">3D · 实景沙盘</div>
+        <h3>从一张图纸，<br>看到整套系统。</h3>
+        <p>失智专区、双人间、康复训练区、日间照料中心——设备按房间语义落位，看得清楚，也找得到。</p>
+        <div class="cover-tags"><span>睡眠监测</span><span>跌倒雷达</span><span>紧急报警</span><span>健康检测</span></div>
+        <button class="btn" id="sceneCoverBtn" type="button" style="margin-top:20px;padding:11px 22px;font-size:14px">查看设备布点 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B 主体：轻微俯视 + 可交互 -->
+  <div class="scene-stage rv">
+    <div class="scene-frame">
+      <div class="scene-toolbar">
+        <button class="sf-tab on" data-f="1" type="button">1号楼 · 窑洞住宿区</button>
+        <button class="sf-tab" data-f="2" type="button">大厅 · 康复公共区</button>
+        <span class="sf-sep"></span>
+        <button class="sf-chip on" data-cat="all" type="button">全部</button>
+        <button class="sf-chip" data-cat="sleep" type="button">睡眠</button>
+        <button class="sf-chip" data-cat="alarm" type="button">报警</button>
+        <button class="sf-chip" data-cat="health" type="button">健康</button>
+        <button class="sf-chip" data-cat="care" type="button">看护</button>
+        <button class="sf-chip" data-cat="life" type="button">生活</button>
+        <button class="sf-chip" data-cat="watch" type="button">手表</button>
+        <button class="sf-chip" data-cat="locator" type="button">定位</button>
+        <div class="sf-tools">
+          <span class="sf-count"><b id="sceneCount">15</b> 个点位</span>
+          <button class="sf-btn" id="sceneZoomOut" type="button" aria-label="缩小">−</button>
+          <span id="sceneZoomLabel">100%</span>
+          <button class="sf-btn" id="sceneZoomIn" type="button" aria-label="放大">+</button>
+          <button class="sf-btn" id="sceneZoomReset" type="button">复位</button>
+        </div>
+      </div>
+      <div class="scene-viewport" id="sceneViewport">
+        <div class="scene-labels" id="sceneLabels"></div>
+        <div class="scene-fallback" id="sceneFallback" hidden>
+          <div class="scene-fallback-img">
+            <img id="sceneFallbackImg" src="assets/floorplans/floor1.webp" alt="照护场景平面图">
+            <div id="sceneFallbackPins"></div>
+          </div>
+          <span class="fb-note">当前浏览器不支持 3D，已切换为平面图模式。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-foot rv">
+    <div class="scene-legend" id="sceneLegend"></div>
+    <span style="font-size:12px;color:var(--soft)">拖动旋转 · 滚轮缩放 · 右键平移 · 点立牌看概况</span>
+  </div>
+  <p class="scene-note">※ 设备布点为方案示意，实际点位以现场勘测为准。点击标签查看设备概况，查看详情将跳转至设备页。</p>
+
+  <!-- 院区数字孪生入口 -->
+  <a class="twin-entry rv" href="./nanshi/">
+    <div class="te-art" aria-hidden="true">
+      <svg viewBox="0 0 240 150">
+        <polygon points="30,104 140,104 186,66 76,66" fill="#fff" stroke="#E5E5EA" stroke-width="1.5"/>
+        <polygon points="140,104 208,104 240,80 172,80" fill="#F7F5F0" stroke="#E5E5EA" stroke-width="1.5"/>
+        <polygon points="76,66 186,66 210,48 100,48" fill="#FBF1EC" stroke="#EAD3C7" stroke-width="1.5"/>
+        <path d="M52 104 L52 84 M78 104 L78 88 M104 104 L104 84 M130 104 L130 88" stroke="#C4452F" stroke-width="2" opacity=".55"/>
+        <circle cx="120" cy="82" r="7" fill="#C4452F" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="166" cy="90" r="6" fill="#2E8B79" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="92" cy="72" r="6" fill="#D98254" stroke="#fff" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div class="te-copy">
+      <span class="te-k">进阶体验 · 院区数字孪生</span>
+      <h3>不止看点位，走进整座院区。</h3>
+      <p>9 个视角漫游、第一人称行走、智能点位与护理响应模拟——把方案放进可走进去的三维空间。</p>
+    </div>
+    <span class="te-cta">进入数字孪生 →</span>
+  </a>
+</section>
+
+<!-- 设备预览弹框 -->
+<div class="scene-modal" id="sceneModal" role="dialog" aria-modal="true" aria-label="设备概况">
+  <div class="sm-mask"></div>
+  <div class="sm-card">
+    <button class="sm-back" id="smCancel" type="button">← 返回</button>
+    <div class="sm-top">
+      <div class="sm-img"><img id="smImg" src="" alt="设备图片"></div>
+      <div class="sm-info">
+        <span class="sm-badge" id="smBadge">设备</span>
+        <h3 id="smTitle">设备名称</h3>
+        <div class="sm-model" id="smModel">型号</div>
+        <div class="sm-room" id="smRoom">房间</div>
+      </div>
+    </div>
+    <p class="sm-desc" id="smDesc">设备卖点描述。</p>
+    <div class="sm-actions">
+      <a class="sm-btn primary" id="smDetail" href="#">查看详情 →</a>
+    </div>
+    <p class="sm-note">※ 参数与接口以设备详情页为准；布点为方案示意。</p>
+  </div>
+</div>
+
+<!-- SERVICE -->
+<section class="service" id="service">
+  <div class="wrap">
+    <div class="rv"><h2 class="bento-head" style="font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.04em;margin:0">服务保障</h2><p class="bento-head" style="font-size:15px;color:var(--soft);margin-top:10px">从采购到交付，条款清楚，不含糊。</p></div>
+    <div class="svc-grid rv">
+      <div class="svc"><div class="n">14<small>个月</small></div><h4>整机保修</h4><p>全系产品提供 14 个月整机保修，售后响应有据可依。</p></div>
+      <div class="svc"><div class="n">3<small>工作日</small></div><h4>款到发货</h4><p>款到 3 个工作日内发货，默认三通一达物流，顺丰可到付。</p></div>
+      <div class="svc"><div class="n">4G<small>全网通</small></div><h4>全网连接</h4><p>支持 4G 全网通、NB-IoT、WiFi 与蓝牙，多重定位融合，覆盖居家与机构多种部署环境。</p></div>
+    </div>
+    <p class="svc-note">※ 产品目录、方案配置与合作政策，请通过右侧咨询留言联系我们。</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <h2 class="rv">让守护，从今晚开始。</h2>
+  <p class="rv">获取完整产品目录，或预约一次方案沟通。</p>
+  <button class="btn rv cc-trigger" type="button">联系源头厂家</button>
+  <span class="ph rv" id="contact-ph">源头厂家销售 · <a href="tel:19891412142" style="color:inherit;text-decoration:underline">19891412142</a></span>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="foot-col"><b>红泥物联 HONGNI IOT</b><p style="margin-top:10px">适老化智能产品体系 · 睡个好觉，有人替你守着</p></div>
+      <div class="foot-col"><h5>产品</h5><a href="#sleep">睡眠监测</a><a href="#catalog">智能手表手环</a><a href="#catalog">报警器传感器</a><a href="#catalog">无障碍家电</a></div>
+      <div class="foot-col"><h5>能力</h5><a href="#platform">医养 SaaS</a><a href="#scene">场景布点</a><a href="#platform">ISV 开放 API</a><a href="#platform">MCU 开发者平台</a></div>
+      <div class="foot-col"><h5>联系</h5><span>产品咨询 · 渠道合作 · 项目投标</span><span id="foot-ph"><a href="tel:19891412142" class="cc-trigger" style="cursor:pointer">19891412142</a> · 源头厂家销售</span></div>
+    </div>
+    <div class="foot-bot"><span>© 2026 红泥物联 HONGNI IOT</span><span>适老化智能产品体系 · V4 · 86 款产品</span></div>
+  </div>
+</footer>
+
+<link rel="stylesheet" href="consult-widget.css">
+<link rel="stylesheet" href="contact-card.css">
+<link rel="stylesheet" href="scene.css?v=20261126b">
+<link rel="stylesheet" href="solution-config.css?v=20261126d">
+<script src="products.js"></script>
+<script src="scene-data.js?v=20261126a"></script>
+<script src="solution-config-data.js?v=20261126b"></script>
+<script src="solution-config-core.js?v=20261126a"></script>
+<script src="consult-widget.js"></script>
+<script src="contact-card.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+<script src="solution-config.js?v=20261126f"></script>
+<script src="scene-loader.js?v=20261126a"></script>
+<script>
+/* ===== 分类定义：睡眠监测置顶 ===== */
+const CATS=[
+  {id:'sleep',name:'睡眠监测',hot:true,desc:'从整夜睡眠分期监测到低频助眠治疗，把睡眠交给专业设备。'},
+  {id:'watch',name:'智能手表 / 手环',desc:'贴身的健康监测与紧急呼救，腕间的一站式守护。'},
+  {id:'alarm',name:'报警器 / 传感器',desc:'烟、气、水、门磁与紧急按钮，把家的风险守住。'},
+  {id:'life',name:'生活辅助 / 无障碍家电',desc:'盲文、语音、闪光，专为视障听障长者设计。'},
+  {id:'care',name:'看护 / 通讯',desc:'双向视频看护、陪伴机与老人机，让联系不断线。'},
+  {id:'locator',name:'定位 / 守护',desc:'多重定位与轨迹回放，走失风险早发现、早干预。'},
+  {id:'health',name:'健康检测',desc:'血压、血糖、舌诊、体脂，专业检测居家完成。'},
+  {id:'other',name:'其他智能',desc:'AI 眼镜、蓝牙耳机等智能配件。'}
+];
+
+/* ===== 场景展示图例 ===== */
+if(typeof SCENE_CATS!=='undefined'){
+  const legend=document.getElementById('sceneLegend');
+  Object.entries(SCENE_CATS).forEach(([k,m])=>{
+    const i=document.createElement('span'); i.className='i';
+    i.innerHTML='<i class="sw" style="background:'+m.color+'"></i>'+m.name;
+    legend.appendChild(i);
+  });
+}
+
+/* ===== 睡眠专区（6 款真实产品）===== */
+const SLEEP_IDS=['d038','d039','d048','d049','d069','d070'];
+const sleepGrid=document.getElementById('sleepGrid');
+SLEEP_IDS.forEach(id=>{
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
+  const el=document.createElement('a');
+  el.className='sz-card rv';
+  el.href='device.html?id='+p.id;
+  el.innerHTML='<div class="ph"><img src="assets/devices/'+p.img+'" alt="'+p.name+'" loading="lazy"></div>'+
+    '<div class="bd"><div class="model">'+p.model+'</div><h4>'+p.name+'</h4><p>'+p.desc+'</p><div class="more">查看详情 ›</div></div>';
+  sleepGrid.appendChild(el);
+});
+
+/* ===== 养老机构案例 ===== */
+const CASES=[
+  {name:'方案配置参考',img:'assets/cases/case-config.webp',
+   desc:'把设备放回真实户型。切换安防、睡眠、健康或生活辅助方案包，点选 3D 设备标签，查看对应产品与布点位置。',
+   stats:[['4 类','方案包'],['86 款','真实产品库']]},
+  {name:'全域设备监控',img:'assets/cases/case-overview.webp',
+   desc:'全国设备一张图：实时查看设备分布、类型占比、每日绑定与设备报警。总设备 86,813 台，报警当日处理闭环，机构运营状态一屏掌握。',
+   stats:[['86,813','在网设备'],['4 类','报警统计维度']]},
+  {name:'机构管理工作台',img:'assets/cases/case-admin.webp',
+   desc:'面向机构运营者的日常工作台：用户管理、设备管理、报警管理、呼叫中心、照护中心、空间管理与适老化改造，成员概况、机构余额与出入库数据一目了然。',
+   stats:[['7 大','管理模块'],['实时','报警与消息']]},
+  {name:'老人画像与人群分析',img:'assets/cases/case-users.webp',
+   desc:'用户档案与人群画像：年龄统计、性别占比、自理情况、居住情况、生活情况多维分析，按机构与照护等级分组管理，支撑精细化服务。',
+   stats:[['136,643','平台用户数'],['6 维','画像分析维度']]}
+];
+const caseTabs=document.getElementById('caseTabs'),caseViews=document.getElementById('caseViews');
+const caseBtns=[];
+CASES.forEach((c,i)=>{
+  const btn=document.createElement('button');
+  btn.className='case-tab'+(i===0?' active':'');btn.setAttribute('role','tab');
+  btn.id='case-tab-'+i;btn.setAttribute('aria-controls','case-view-'+i);
+  btn.setAttribute('aria-selected',i===0?'true':'false');
+  btn.innerHTML='<span class="idx">0'+(i+1)+'</span>'+c.name;
+  btn.addEventListener('click',()=>{
+    caseBtns.forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false');});
+    document.querySelectorAll('.case-view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');btn.setAttribute('aria-selected','true');
+    document.getElementById('case-view-'+i).classList.add('active');
+    if(c.name==='方案配置参考'&&window.SolutionConfig) window.SolutionConfig.activate();
+  });
+  caseTabs.appendChild(btn);caseBtns.push(btn);
+  const view=document.createElement('div');
+  view.className='case-view'+(i===0?' active':'');view.id='case-view-'+i;
+  view.setAttribute('role','tabpanel');view.setAttribute('aria-labelledby','case-tab-'+i);view.tabIndex=0;
+  if(c.name==='方案配置参考'&&window.SolutionConfig){
+    caseViews.appendChild(view);
+    window.SolutionConfig.mount(view,c);
+  }else{
+    view.innerHTML='<div class="case-frame"><img src="'+c.img+'" alt="'+c.name+'" loading="lazy"></div>'+
+      '<div class="case-meta"><div class="ct"><h3>'+c.name+'</h3><p>'+c.desc+'</p></div>'+
+      '<div class="stat">'+c.stats.map(s=>'<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('')+'</div></div>';
+    caseViews.appendChild(view);
+  }
+});
+caseTabs.addEventListener('keydown',e=>{
+  const idx=caseBtns.indexOf(document.activeElement);if(idx<0)return;
+  let n=null;
+  if(e.key==='ArrowRight')n=(idx+1)%caseBtns.length;
+  else if(e.key==='ArrowLeft')n=(idx-1+caseBtns.length)%caseBtns.length;
+  if(n===null)return;e.preventDefault();caseBtns[n].focus();caseBtns[n].click();
+});
+
+/* ===== 产品目录 ===== */
+const tabsEl=document.getElementById('tabs'),panelsEl=document.getElementById('panels');
+const catBtns=[];
+CATS.forEach((c,i)=>{
+  const items=PRODUCTS.filter(p=>p.cat===c.id);
+  const btn=document.createElement('button');
+  btn.className='tab'+(i===0?' active':'')+(c.hot?' hot':'');
+  btn.setAttribute('role','tab');
+  btn.id='tab-'+c.id;btn.setAttribute('aria-controls','panel-'+c.id);
+  btn.setAttribute('aria-selected',i===0?'true':'false');
+  btn.innerHTML=c.name+' <span class="num">'+items.length+'</span>';
+  btn.addEventListener('click',()=>{
+    catBtns.forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false');});
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');btn.setAttribute('aria-selected','true');
+    document.getElementById('panel-'+c.id).classList.add('active');
+  });
+  tabsEl.appendChild(btn);catBtns.push(btn);
+
+  const panel=document.createElement('div');
+  panel.className='panel'+(i===0?' active':'');panel.id='panel-'+c.id;
+  panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+c.id);panel.tabIndex=0;
+  const cards=items.map(p=>'<a class="prod" href="device.html?id='+p.id+'"><div class="pimg"><img src="assets/devices/'+p.img+'" alt="'+p.name+'" loading="lazy"></div><div class="pname">'+p.name+'</div><div class="pdesc">'+p.desc+'</div><div class="pmodel">'+p.model+'</div></a>').join('');
+  // 产品数少时选能整除的列数，避免末行留白（用 class，保证手机 media query 可覆盖）
+  const n=items.length;
+  let colsCls='';
+  if(n<=3)colsCls=' cols-'+n; else if(n%4===2||n%4===1)colsCls=' cols-3';
+  panel.innerHTML='<div class="panel-meta"><span class="count">'+items.length+' 款机型</span></div><div class="products'+colsCls+'">'+cards+'</div>';
+  panelsEl.appendChild(panel);
+});
+tabsEl.addEventListener('keydown',e=>{
+  const idx=catBtns.indexOf(document.activeElement);if(idx<0)return;
+  let n=null;
+  if(e.key==='ArrowRight')n=(idx+1)%catBtns.length;
+  else if(e.key==='ArrowLeft')n=(idx-1+catBtns.length)%catBtns.length;
+  if(n===null)return;e.preventDefault();catBtns[n].focus();catBtns[n].click();
+});
+
+/* ===== 睡眠分期图（可交互）===== */
+(function(){
+  const svg=document.getElementById('sleepChart'),tip=document.getElementById('vizTip');
+  const W=1000,H=190,pad=8,floor=150,ceil=18;
+  const stages={3:{c:'#2E8B79',n:'深睡'},2:{c:'#6FB5A6',n:'浅睡'},1:{c:'#D98254',n:'快速眼动'},0:{c:'#C9C9CE',n:'清醒'}};
+  // [起始分钟(22:00=0), 结束, 阶段]  总 540 分钟 = 22:00→07:00
+  const segs=[[0,25,0],[25,80,2],[80,140,3],[140,185,2],[185,215,1],[215,265,2],[265,325,3],[325,360,3],[360,405,2],[405,440,1],[440,480,2],[480,510,1],[510,540,0]];
+  const x=m=>pad+m/540*(W-2*pad);
+  const y=s=>floor-(s/3)*(floor-ceil);
+  let d='M '+x(0)+' '+y(segs[0][2]);
+  segs.forEach(s=>{d+=' L '+x(s[0])+' '+y(s[2])+' L '+x(s[1])+' '+y(s[2]);});
+  let area=d+' L '+x(540)+' '+floor+' L '+x(0)+' '+floor+' Z';
+  let out='<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E8B79" stop-opacity=".28"/><stop offset="1" stop-color="#2E8B79" stop-opacity="0"/></linearGradient></defs>';
+  // 背景带
+  [3,2,1,0].forEach(s=>{out+='<rect x="'+pad+'" y="'+(y(s)-10)+'" width="'+(W-2*pad)+'" height="20" fill="'+stages[s].c+'" opacity=".05"/>';});
+  out+='<path d="'+area+'" fill="url(#ag)"/>';
+  segs.forEach(s=>{
+    const st=stages[s[2]];const xx=x(s[0]),ww=x(s[1])-x(s[0]);
+    out+='<rect x="'+xx+'" y="'+(y(s[2])-4)+'" width="'+ww+'" height="8" rx="3" fill="'+st.c+'"/>';
+  });
+  out+='<path d="'+d+'" fill="none" stroke="#3A3A3C" stroke-opacity=".25" stroke-width="1"/>';
+  out+='<line id="cursor" x1="0" y1="'+ceil+'" x2="0" y2="'+floor+'" stroke="#1D1D1F" stroke-width="1" opacity="0"/>';
+  svg.innerHTML=out;
+  const cursor=document.getElementById('cursor');
+  const fmt=m=>{let t=(22*60+m)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+  svg.addEventListener('mousemove',e=>{
+    const r=svg.getBoundingClientRect();const mx=(e.clientX-r.left)/r.width*W;
+    const m=Math.max(0,Math.min(540,(mx-pad)/(W-2*pad)*540));
+    const seg=segs.find(s=>m>=s[0]&&m<s[1])||segs[segs.length-1];
+    cursor.setAttribute('x1',x(m));cursor.setAttribute('x2',x(m));cursor.setAttribute('opacity','.35');
+    tip.innerHTML='<b>'+stages[seg[2]].n+'</b> · <span class="t">'+fmt(seg[0])+'–'+fmt(seg[1])+'</span>';
+    tip.style.opacity='1';
+  });
+  svg.addEventListener('mouseleave',()=>{cursor.setAttribute('opacity','0');tip.style.opacity='0';});
+})();
+
+/* ===== 数字滚动 ===== */
+const nio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,target=+el.dataset.num,span=el.querySelector('span');
+  let cur=0;const step=Math.max(1,Math.round(target/30));
+  const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t)}el.firstChild.nodeValue=cur;},24);
+  nio.unobserve(el);
+}),{threshold:.5});
+document.querySelectorAll('[data-num]').forEach(el=>nio.observe(el));
+
+/* ===== 移动菜单 ===== */
+const burger=document.getElementById('burger'),menu=document.getElementById('mobileMenu');
+burger.addEventListener('click',()=>menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
+</script>
+</body>
+</html>

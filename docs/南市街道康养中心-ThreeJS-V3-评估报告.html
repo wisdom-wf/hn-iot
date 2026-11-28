@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南市街道康养中心 · Three.js V3 评估报告</title>
+<style>
+  :root{
+    --ink:#1c2622; --ink2:#3d4b44; --mut:#6b7a71; --line:#e3e8e3;
+    --bg:#f5f6f2; --card:#ffffff; --brand:#2f6f5e; --brand-l:#e8f2ed;
+    --amber:#c08a3e; --amber-l:#f7f0e4; --red:#b2533f; --red-l:#f9ece8;
+    --green:#3f8062; --shadow:0 1px 3px rgba(28,38,34,.06),0 8px 28px rgba(28,38,34,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px 80px}
+  header.hero{background:linear-gradient(135deg,#203a31 0%,#2f6f5e 100%);color:#fff;padding:44px 0 38px;margin-bottom:34px;border-bottom:4px solid var(--amber)}
+  header.hero .wrap{padding-bottom:0}
+  .kicker{font-size:12px;letter-spacing:.18em;opacity:.75;text-transform:uppercase}
+  h1{font-size:30px;margin:10px 0 8px;font-weight:700;letter-spacing:.5px}
+  .sub{opacity:.85;font-size:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;font-size:13px;opacity:.9}
+  .meta b{font-weight:600;opacity:.95}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 28px;margin-bottom:22px;box-shadow:var(--shadow)}
+  h2{font-size:20px;margin-bottom:16px;padding-left:12px;border-left:4px solid var(--brand);line-height:1.3}
+  h3{font-size:16px;margin:22px 0 10px;color:var(--ink2)}
+  p{margin-bottom:10px;color:var(--ink2)}
+  .lead{font-size:15.5px;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f8faf7;color:var(--ink);font-weight:600;font-size:13px}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+  .t-ok{background:var(--brand-l);color:var(--green)}
+  .t-warn{background:var(--amber-l);color:var(--amber)}
+  .t-risk{background:var(--red-l);color:var(--red)}
+  .verdict{display:flex;gap:20px;align-items:flex-start;background:linear-gradient(90deg,var(--brand-l),#fff);border:1px solid #cfe0d6}
+  .verdict .score{font-size:52px;font-weight:800;color:var(--brand);line-height:1;min-width:120px;text-align:center}
+  .verdict .score small{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-top:6px}
+  .verdict .txt{flex:1}
+  .scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:6px 0 2px}
+  .sc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px}
+  .sc .lbl{font-size:13px;color:var(--mut);font-weight:600}
+  .sc .num{font-size:34px;font-weight:800;margin:4px 0 2px}
+  .sc .num span{font-size:15px;color:var(--mut);font-weight:500}
+  .bar{height:7px;background:#eef1ec;border-radius:6px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;border-radius:6px}
+  .sc p{font-size:12.5px;color:var(--mut);margin:9px 0 0;line-height:1.55}
+  ul.clean{list-style:none;padding-left:0}
+  ul.clean li{position:relative;padding:7px 0 7px 24px;border-bottom:1px dashed var(--line);color:var(--ink2)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li:before{content:"";position:absolute;left:4px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+  ul.clean.amber li:before{background:var(--amber)}
+  ul.clean.red li:before{background:var(--red)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .pill{display:inline-block;background:#eef1ec;color:var(--ink2);border-radius:6px;padding:1px 8px;font-size:12.5px;font-family:ui-monospace,Menlo,monospace}
+  .sev{font-size:11px;padding:1px 8px;border-radius:5px;font-weight:700}
+  .s-hi{background:var(--red-l);color:var(--red)}
+  .s-md{background:var(--amber-l);color:var(--amber)}
+  .s-lo{background:var(--brand-l);color:var(--green)}
+  .note{background:#faf9f3;border:1px solid #ebe4cf;border-radius:8px;padding:14px 16px;font-size:13.5px;color:#6b6144;margin-top:12px}
+  .note b{color:#574e2e}
+  .foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:36px;line-height:1.8}
+  .kv{display:flex;gap:10px;flex-wrap:wrap}
+  .kv span{background:#f4f6f2;border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:13px;color:var(--ink2)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#f1f3ee;padding:1px 5px;border-radius:4px;color:#355044}
+  @media(max-width:760px){.scoregrid,.cols{grid-template-columns:1fr}.verdict{flex-direction:column}.verdict .score{text-align:left}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Three.js 交互原型 · 交付评估</div>
+    <h1>南市街道区域养老服务中心 · Three.js V3 评估报告</h1>
+    <div class="sub">基于交接包文档研读 + 本地实际部署 + 真实浏览器实测</div>
+    <div class="meta">
+      <div><b>评估对象：</b>09-ThreeJS-V3 工程</div>
+      <div><b>评估日期：</b>2026-11-28</div>
+      <div><b>技术栈：</b>Three.js 0.170.0 + Vite 6.0.7</div>
+      <div><b>工程规模：</b>约 1,845 行源码 / 7 个源文件</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 结论 -->
+  <section class="card">
+    <h2>一、总体结论</h2>
+    <div class="verdict">
+      <div class="score">7.9<small>综合得分 / 10</small></div>
+      <div class="txt">
+        <p class="lead"><b>结论：这是一个工程规范度高、功能完整、可立即运行的"方案演示级"三维原型，可作为汇报与沟通底座交付；但不能当作施工依据或高仿真终版。</b></p>
+        <p>交接包把"已完成的事实"与"待核验的估算"分离得很干净，授权台账、验收标准、自动检查脚本齐备，这在同类外包/AI 交付里少见，是它最大的专业优势。短板集中在两处：画面仍是程序化灰模（离写实终版有明确距离），以及单文件架构 + 性能开销（7884 draw call、688 KB 主包）尚未工程化。文档自身对这些边界已如实声明，评估与之一致。</p>
+      </div>
+    </div>
+    <div class="scoregrid" style="margin-top:20px">
+      <div class="sc">
+        <div class="lbl">可用性 · 能不能用 / 对不对</div>
+        <div class="num">8.2<span> /10</span></div>
+        <div class="bar"><i style="width:82%;background:var(--brand)"></i></div>
+        <p>全部检查与构建通过，9 视角、漫游、告警、图层实测可用；扣分在写实度与性能未达终版。</p>
+      </div>
+      <div class="sc">
+        <div class="lbl">易用性 · 好不好上手</div>
+        <div class="num">8.0<span> /10</span></div>
+        <div class="bar"><i style="width:80%;background:var(--amber)"></i></div>
+        <p>三栏界面清晰、一键切换、移动端适配好；扣分在无操作引导、术语偏专业、个别文档口径误导。</p>
+      </div>
+      <div class="sc">
+        <div class="lbl">专业性 · 规范 / 架构 / 边界</div>
+        <div class="num">7.6<span> /10</span></div>
+        <div class="bar"><i style="width:76%;background:var(--green)"></i></div>
+        <p>事实边界、授权哈希、验收标准堪称范本；扣分在单文件架构、无 TypeScript、性能优化与自动化测试链不足。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 部署证据 -->
+  <section class="card">
+    <h2>二、本地部署与实测证据</h2>
+    <p>在交接包工程目录执行标准流程，并用 Chromium 真实浏览器（1600×900 与 390×844 双视口）复核。以下均为本次亲测结果，非引用历史声明。</p>
+    <table>
+      <thead><tr><th style="width:22%">验证项</th><th style="width:14%">结果</th><th>实测数据 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm ci</code></td><td><span class="tag t-ok">通过</span></td><td>12 个依赖包，8 秒完成，无告警</td></tr>
+        <tr><td><code>check:rooms</code></td><td><span class="tag t-ok">通过</span></td><td>6 间三人房、22 间窑洞房、57 床；床与墙/卫浴/其他床零重叠</td></tr>
+        <tr><td><code>check:navigation</code></td><td><span class="tag t-ok">通过</span></td><td>大厅、2#/3# 门洞、窑洞拱门、墙/床/柜台、6 个进入点规则通过</td></tr>
+        <tr><td><code>check:scenarios</code></td><td><span class="tag t-ok">通过</span></td><td>3 个模拟事件，各 5 阶段，路线走门洞并避开已知家具</td></tr>
+        <tr><td><code>npm run build</code></td><td><span class="tag t-warn">通过*</span></td><td>构建成功；主包 688.68 KB（gzip 188.22 KB），触发 &gt;500 KB 提示</td></tr>
+        <tr><td>本地服务</td><td><span class="tag t-ok">通过</span></td><td><code>localhost:5173</code> 返回 HTTP 200，响应 15 ms</td></tr>
+        <tr><td>浏览器控制台</td><td><span class="tag t-ok">通过</span></td><td>0 条 console error、0 条 page error</td></tr>
+        <tr><td>首屏 / 场景就绪</td><td><span class="tag t-ok">通过</span></td><td>networkidle 加载 7.68 s；场景构建 <code>sceneReadyMs ≈ 366 ms</code></td></tr>
+        <tr><td>9 个视角切换</td><td><span class="tag t-ok">通过</span></td><td>院区总览→入口门楼→窑洞立面→中央大厅→照护康复→智能点位→护理站→样板房→三人间，标题逐一切换正确</td></tr>
+        <tr><td>设备图层 / 告警模拟</td><td><span class="tag t-ok">通过</span></td><td>设备图层开关生效；选事件后显示 5 阶段状态（P1 本地接警等），路径动效可见</td></tr>
+        <tr><td>第一人称漫游</td><td><span class="tag t-ok">通过</span></td><td>WASD 移动、Esc 退出正常</td></tr>
+        <tr><td>资产与数据一致性</td><td><span class="tag t-ok">通过</span></td><td>轮椅 GLTF 状态 <code>loaded</code>；设备数量差异 <code>[]</code>；座椅朝向 42 座 / 0 错</td></tr>
+        <tr><td>移动端 390×844</td><td><span class="tag t-ok">通过</span></td><td>无横向溢出（scrollWidth=390）；9 个 tab 可见、侧栏与详情栏自动隐藏</td></tr>
+        <tr><td>渲染开销</td><td><span class="tag t-warn">注意</span></td><td>当前帧 7,884 draw call / 387,160 三角形 / 347 geometry / 59 texture</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><b>口径澄清：</b>交接文档写"浏览器查看 <code>countMismatches</code>、<code>seatingAudit</code>"，实测它们是<strong>数据属性</strong>（值为 <code>[]</code> 和 <code>{checked:42, faults:[]}</code>）而非函数。在控制台按函数调用会得到 <code>TypeError</code>——这是文档表述的小歧义，不影响功能，但会让照文档操作的人困惑（本次实测即遇到）。详见问题清单 P3。</div>
+  </section>
+
+  <!-- 三维度分析 -->
+  <section class="card">
+    <h2>三、分维度分析</h2>
+
+    <h3>3.1 可用性（8.2 / 10）</h3>
+    <p><b>做得好的：</b>功能覆盖完整且经实测可用——9 视角、区域拾取、图层开关、屋顶显隐、第一人称漫游带碰撞约束、三种告警五阶段演示、设备点位与详情。所有自动检查脚本通过，浏览器零报错，房床数量与 V1.3 清单逐类核对一致（C01 呼叫 57、C02 拉绳 31、N04 AP 17、V01 摄像机 13 等）。这些让它在"汇报演示"场景下开箱即用、稳定可靠。</p>
+    <ul class="clean amber">
+      <li>写实质感不足：主体为程序化几何与纹理，无 PBR、无精细人物、无关键设备 GLB，与"高仿真终版"目标有明显距离（文档已如实承认）。</li>
+      <li>性能开销偏高：7,884 次 draw call 对中低端设备/大屏汇报不友好；主包 688 KB 超 Vite 提示线。</li>
+      <li>碰撞为二维规则近似，未覆盖全部动态人物与复杂构件；告警为本地 JSON，非真实平台接入。</li>
+    </ul>
+
+    <h3>3.2 易用性（8.0 / 10）</h3>
+    <p><b>做得好的：</b>三栏布局（导航 / 三维视口 / 空间详情）分工清晰，场景导航、图层、告警控件都在固定位置；9 个视角一键切换并带中文标题与 breadcrumb；桌面与移动端均有适配，移动端 9 个 tab 横向排布、自动隐藏侧栏；入口有 loading 提示、漫游有 W A S D 指引与退出按钮；场景标注、罗盘、图例、面积指标卡齐全。</p>
+    <ul class="clean amber">
+      <li>无新手引导：首次打开缺少"先点哪里、能做什么"的引导，专业术语（V1.3、点位编码 C01/N04、五阶段处置）对非专业观众有门槛。</li>
+      <li>文档口径误导：把 <code>countMismatches</code>/<code>seatingAudit</code> 写成可"查看"的对象，实际为快照属性，照文档调用会报错。</li>
+      <li>设备图层默认关闭，"智能化点位"视角需用户再手动开图层才能看到点位全貌，多一步操作。</li>
+    </ul>
+
+    <h3>3.3 专业性（7.6 / 10）</h3>
+    <p><b>做得好的（亮点）：</b>这是本次评估印象最深的部分。<code>AGENTS.md</code> 明确事实与证据规则、禁止事项和每阶段验证；<code>资料索引.md</code> 逐项标注来源与缺项；<code>ASSETS.md</code> 为轮椅模型记录来源、CC0 许可证、下载时间与 SHA-256 哈希，并声明现场照片仅作形态参考；<code>验收标准.md</code> 把"方案演示"与"施工/验收结论"严格区分；README 反复强调"V3 为独立新建、不冒充 V2 源码升级"。这种对证据链和授权合规的克制，远超市面多数演示原型，直接降低了误用风险。</p>
+    <ul class="clean amber">
+      <li>架构单文件化：<code>main.js</code> 1,353 行集中所有建模与交互逻辑，纯 JavaScript，无 TypeScript、无组件化；规模继续扩大时维护与协作成本显著上升。</li>
+      <li>无自动化性能/回归测试链：三个 check 脚本只覆盖房间、导航、场景路线，浏览器实测依赖手动 Playwright，未纳入 CI。</li>
+      <li>无实例化 / LOD / 视锥裁剪等优化手段（代码未见 <code>InstancedMesh</code>、<code>LOD</code>），与后续 V4 深化目标不匹配。</li>
+      <li>Build 产物含 500 KB 提示未处理；历史 V2 源码仍缺失，无法执行"对比择优合并"的既定规则。</li>
+    </ul>
+  </section>
+
+  <!-- 问题清单 -->
+  <section class="card">
+    <h2>四、问题清单（按优先级）</h2>
+    <table>
+      <thead><tr><th style="width:8%">编号</th><th style="width:10%">等级</th><th style="width:34%">问题</th><th>建议动作</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td><span class="sev s-hi">高</span></td><td>画面为程序化灰模，未达高仿真终版；无 PBR / 精细人物 / 设备模型</td><td>对照现场照片制作墙面、拱窗 PBR 材质；分批替换人物与关键设备为授权 GLB</td></tr>
+        <tr><td>P2</td><td><span class="sev s-md">中</span></td><td>7,884 draw call、688 KB 主包，低端设备与大屏汇报有卡顿风险</td><td>按区域做 LOD、InstancedMesh、视锥裁剪；Vite 手动分包，将 three 拆出主 chunk</td></tr>
+        <tr><td>P3</td><td><span class="sev s-md">中</span></td><td>文档把 <code>countMismatches</code>/<code>seatingAudit</code> 写成可调用函数，实测为属性</td><td>README/AGENTS 把两处表述改为"读取 <code>window.__nanshiScene.countMismatches</code> 的值"或提供 <code>get*()</code> 函数</td></tr>
+        <tr><td>P4</td><td><span class="sev s-md">中</span></td><td>单文件 1,353 行、无 TypeScript、无组件化，继续深化将难以维护</td><td>按功能拆模块（建筑/家具/设备/交互/场景），引入 TypeScript 与类型约束</td></tr>
+        <tr><td>P5</td><td><span class="sev s-lo">低</span></td><td>缺新手引导；设备图层默认关闭；专业术语对非专业观众有门槛</td><td>加首次进入的 3 步引导浮层；"智能点位"视角进入时自动开启设备图层</td></tr>
+        <tr><td>P6</td><td><span class="sev s-lo">低</span></td><td>历史 V2 源码缺失；消防/机电/无线勘测资料未取得；关键尺寸待现场签认</td><td>继续追索 V2 并计算 SHA-256；收到后先对比不覆盖；现场复尺后更新 room-layout.js</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 建议 -->
+  <section class="card">
+    <h2>五、交付判定与下一步建议</h2>
+    <div class="cols">
+      <div>
+        <h3 style="margin-top:0">可交付范围（现在就能用）</h3>
+        <ul class="clean">
+          <li>内部方案讨论、领导汇报的空间与点位可视化底座</li>
+          <li>房床数量、设备分类数量的交互核对演示</li>
+          <li>护理响应流程（模拟）的沟通与培训</li>
+          <li>作为后续 V4 精细化的工程基线</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">不可当作（务必守住边界）</h3>
+        <ul class="clean red">
+          <li>施工放线、消防/机电/无障碍验收依据</li>
+          <li>真实设备接入或无线覆盖达标的证明</li>
+          <li>V2 源码升级成果（V2 尚未取得）</li>
+          <li>已通过现场复尺的最终尺寸模型</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:18px"><b>建议路线：</b>先把 P3 文档口径和 P5 易用性小问题修掉（成本极低、收益直接），再以 P1 材质写实化 + P2 性能优化为主线推进 V4；同时把三个 check 脚本和浏览器实测固化进 CI。资金/时间有限时，优先保证"汇报能讲清楚空间与方案"这一核心目标，写实化按区域逐步替换即可。</p>
+  </section>
+
+  <div class="foot">
+    本报告基于 2026-11-28 本地部署与 Chromium 实测，结论与交接包声明的精度边界一致。<br>
+    评分方法：可用性=功能完整度×正确性×稳定性；易用性=界面可达性×上手成本×跨端适配；专业性=工程规范×架构质量×证据与合规。每项满分 10。
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>院区数字孪生 · 红泥物联</title>
+<meta name="description" content="南市街道区域养老服务中心三维数字场景：9 个视角漫游、智能设备点位与护理响应模拟演示。">
+<link rel="canonical" href="https://wisdomdance.cn/iot/nanshi/">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#F5F5F7;--paper:#FBFAF8;--white:#FFFFFF;
+    --ink:#1D1D1F;--soft:#5A5A5E;--faint:#6E6E73;
+    --cinnabar:#C4452F;--cinnabar-d:#A83825;--cinnabar-l:#D98254;--jade:#2E8B79;--line:#E5E5EA;
+    --sans:"Inter","Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    --serif:"Noto Serif SC","Songti SC",SimSun,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:hidden}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-top:60px}
+  a{color:inherit;text-decoration:none}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;background:rgba(245,245,247,.88);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+  .logo .seal{width:27px;height:27px;background:var(--cinnabar);border-radius:6px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;font-family:var(--serif)}
+  .nav-links{display:flex;gap:26px;font-size:15px;color:#3A3A3C;font-weight:500;align-items:center}
+  .nav-links a{transition:color .2s;white-space:nowrap}.nav-links a:hover{color:var(--cinnabar)}
+  .nav-links a.hot{color:var(--cinnabar);font-weight:700}
+  .nav-cta{background:var(--ink);color:#fff;font-size:14px;padding:10px 22px;border-radius:22px;font-weight:600;transition:.25s;border:none;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .nav-cta:hover{background:var(--cinnabar)}
+  .burger{display:none;width:34px;height:34px;border:none;background:transparent;cursor:pointer;flex-direction:column;justify-content:center;gap:5px}
+  .burger span{display:block;width:20px;height:1.5px;background:var(--ink);margin:0 auto}
+  .mobile-menu{display:none;position:absolute;top:60px;left:0;right:0;background:rgba(245,245,247,.98);backdrop-filter:blur(20px);padding:10px 24px 20px;border-bottom:1px solid var(--line)}
+  .mobile-menu.open{display:block}.mobile-menu a{display:block;padding:13px 0;font-size:16px;border-bottom:1px solid var(--line)}
+  .page-head{background:var(--paper);padding:52px 0 40px;border-bottom:1px solid var(--line)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .breadcrumb{font-size:13px;color:var(--faint);margin-bottom:18px}.breadcrumb a:hover{color:var(--cinnabar)}
+  .breadcrumb span{margin:0 8px;color:#c5c5c8}
+  .kicker{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--cinnabar)}
+  .page-head h1{font-family:var(--serif);font-size:clamp(30px,4.4vw,50px);font-weight:700;letter-spacing:-.03em;line-height:1.2;margin:12px 0 14px}
+  .page-head p{font-size:16px;color:var(--soft);line-height:1.75;max-width:760px}
+  .head-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .head-tags span{font-size:12px;font-weight:600;padding:6px 13px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--soft)}
+  .page-foot{background:var(--paper);border-top:1px solid var(--line);padding:34px 0 26px;margin-top:44px}
+  .foot-in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .foot-in b{font-family:var(--serif);font-size:15px}.foot-in p{font-size:13px;color:var(--soft);margin-top:6px}
+  .foot-back{display:inline-block;background:var(--ink);color:#fff;font-size:14px;padding:11px 24px;border-radius:22px;font-weight:600;transition:.25s}
+  .foot-back:hover{background:var(--cinnabar)}
+  .foot-bot{max-width:1120px;margin:22px auto 0;padding:16px 24px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+  @media(max-width:760px){.nav-links{display:none}.burger{display:flex}.page-head{padding:34px 0 30px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="../index.html"><span class="seal">红</span>红泥物联</a>
+    <div class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="../index.html#catalog">产品体系</a>
+      <a href="../index.html#scene">场景展示</a>
+      <a href="./" class="hot">院区数字孪生</a>
+      <a href="../index.html#cases">机构案例</a>
+    </div>
+    <a class="nav-cta" href="tel:19891412142">联系咨询</a>
+    <button class="burger" id="burger" aria-label="菜单"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="../index.html">首页</a><a href="../index.html#catalog">产品体系</a><a href="../index.html#scene">场景展示</a><a href="./">院区数字孪生</a><a href="../index.html#cases">机构案例</a><a href="tel:19891412142">联系咨询</a>
+  </div>
+</nav>
+
+<header class="page-head">
+  <div class="wrap">
+    <div class="breadcrumb"><a href="../index.html">红泥物联</a><span>/</span><a href="../index.html#scene">场景展示</a><span>/</span>院区数字孪生</div>
+    <div class="kicker">DIGITAL CARE CAMPUS · 交互原型</div>
+    <h1>在空间里，预演更好的照护。</h1>
+    <p>把方案放进可走进去的三维院区：从院区总览到窑洞立面，从中央大厅到护理响应。点选房间与设备，切换智能点位，模拟一次完整的告警处置——看得见的空间，才谈得上放心的守护。</p>
+    <div class="head-tags"><span>9 个视角</span><span>第一人称漫游</span><span>V1.3 智能点位</span><span>护理响应模拟</span></div>
+  </div>
+</header>
+
+<!-- 三维场景主界面：DOM 契约保留，样式重写为官网风格 -->
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">南</div><div><div class="eyebrow">NANSHI · CARE CAMPUS</div><strong>南市街道区域养老服务中心</strong></div></div>
+    <div class="top-meta"><span class="live-dot"></span><span>场景预览</span><span class="divider"></span><span>Three.js · V3 设备版</span></div>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="side-heading"><span>场景导航</span><span class="count">01 / 10</span></div>
+      <button class="nav-item active" data-view="campus"><span class="nav-icon">⌂</span><span><b>院区总览</b><small>Campus overview</small></span><i></i></button>
+      <button class="nav-item" data-view="entrance"><span class="nav-icon">门</span><span><b>入口门楼</b><small>Main entrance</small></span></button>
+      <button class="nav-item" data-view="cave"><span class="nav-icon">⌒</span><span><b>窑洞立面</b><small>Photo matched façade</small></span></button>
+      <button class="nav-item" data-view="hall"><span class="nav-icon">▦</span><span><b>中央大厅</b><small>Central hall · 434.54㎡</small></span></button>
+      <button class="nav-item" data-view="care"><span class="nav-icon">♡</span><span><b>照护与康复</b><small>Care & rehabilitation</small></span></button>
+      <button class="nav-item" data-view="network"><span class="nav-icon">⌁</span><span><b>智能化点位</b><small>Smart facility layer</small></span></button>
+      <button class="nav-item" data-view="nursing"><span class="nav-icon">✚</span><span><b>护理站设备</b><small>Nursing station</small></span></button>
+      <button class="nav-item" data-view="sample"><span class="nav-icon">▤</span><span><b>窑洞样板照护房</b><small>Cave care room</small></span></button>
+      <button class="nav-item" data-view="triple"><span class="nav-icon">♧</span><span><b>三人照护房</b><small>Triple care room</small></span></button>
+      <button class="nav-item" data-view="hub"><span class="nav-icon">⌘</span><span><b>园区网络中枢</b><small>总机房 · 主干入口</small></span></button>
+      <div class="side-divider"></div>
+      <div class="side-heading"><span>显示图层</span><span class="tiny-label">LAYERS</span></div>
+      <label class="layer-row"><span class="layer-swatch building"></span><span>建筑与空间</span><input type="checkbox" checked data-layer="buildings"><i></i></label>
+      <label class="layer-row"><span class="layer-swatch furniture"></span><span>大厅设施</span><input type="checkbox" checked data-layer="furniture"><i></i></label>
+      <label class="layer-row"><span class="layer-swatch people"></span><span>场景人物</span><input type="checkbox" checked data-layer="people"><i></i></label>
+      <label class="layer-row"><span class="layer-swatch devices"></span><span>智能设备点位</span><input type="checkbox" data-layer="devices"><i></i></label>
+      <label class="layer-row"><span class="layer-swatch cabling"></span><span>各区布线示意</span><input type="checkbox" data-layer="cabling"><i></i></label>
+      <label class="layer-row"><span class="layer-swatch labels"></span><span>区域标注</span><input type="checkbox" checked data-layer="labels"><i></i></label>
+      <div class="side-bottom"><div class="status-card"><span class="status-icon">✳</span><div><b>布局已确认</b><small>房号为方案编号</small></div><span class="status-led"></span></div><p>入口与外围间距为示意；大厅纵深、房间门牌与设施点位仍需现场测绘和签认。</p></div>
+    </aside>
+    <section class="stage-wrap">
+      <div class="stage-head"><div><div class="breadcrumb">项目空间 <span>/</span> 三维漫游 <span>/</span> <b id="view-title">院区总览</b></div><h1 id="scene-heading">在空间里，预演更好的照护</h1></div><div class="head-actions"><button class="ghost-btn" id="roof-btn"><span>◫</span> 隐藏屋顶</button><button class="ghost-btn" id="walk-btn"><span>⌖</span> 第一人称漫游</button><button class="icon-btn" id="reset-btn" title="重置视角">↺</button></div></div>
+      <div class="mobile-tabs"><button class="mobile-tab active" data-view="campus">院区总览</button><button class="mobile-tab" data-view="entrance">入口门楼</button><button class="mobile-tab" data-view="cave">窑洞立面</button><button class="mobile-tab" data-view="hall">中央大厅</button><button class="mobile-tab" data-view="care">照护康复</button><button class="mobile-tab" data-view="network">智能点位</button><button class="mobile-tab" data-view="nursing">护理站</button><button class="mobile-tab" data-view="sample">样板房</button><button class="mobile-tab" data-view="triple">三人间</button><button class="mobile-tab" data-view="hub">网络中枢</button></div>
+      <div class="viewport" id="viewport"><div class="viewport-grid"></div><div class="viewport-topline"><span class="scene-tag"><i></i> INTERACTIVE SCENE</span><span class="scale-tag">N · 示意比例</span></div><div id="three-root"></div>
+        <div class="compass"><span>N</span><div class="compass-needle"></div><small>北</small></div>
+        <div class="view-controls"><button id="zoom-in">＋</button><button id="zoom-out">−</button><div></div><button id="fit-btn" title="回到总览">⌂</button></div>
+        <div class="scene-caption"><span class="caption-kicker">SELECTED AREA</span><b id="selected-name">南市街道 · 康养中心</b><small id="selected-desc">点击场景中的建筑或功能区，查看空间信息</small></div>
+        <div class="walk-hint" id="walk-hint"><b>漫游控制</b><span>W A S D 移动</span><span>鼠标在画面内转向</span><button id="exit-walk">退出漫游　×</button></div>
+        <div class="guide" id="guide" hidden>
+          <button class="guide-close" id="guideClose" aria-label="关闭引导">×</button>
+          <div class="guide-k">3 步，看懂这座院区</div>
+          <div class="guide-steps">
+            <div class="guide-step"><span>01</span><div><b>切换视角</b><small>左侧 9 个视角，点选即达</small></div></div>
+            <div class="guide-step"><span>02</span><div><b>走进空间</b><small>「第一人称漫游」+ W A S D 行走</small></div></div>
+            <div class="guide-step"><span>03</span><div><b>看智能方案</b><small>右下角选事件，模拟护理响应</small></div></div>
+          </div>
+          <button class="guide-ok" id="guideOk">开始探索 →</button>
+        </div>
+        <div class="loading" id="loading"><div class="loader"></div><span>正在构建场景</span></div>
+      </div>
+      <div class="stage-footer"><div class="legend"><span><i class="legend-dot amber"></i>公共服务空间</span><span><i class="legend-dot sage"></i>常住照护空间</span><span><i class="legend-dot blue"></i>智能化演示点</span></div><div class="footer-note"><span class="footer-pulse"></span>确认布局 · 部分工程尺寸待实测</div></div>
+      <div class="bottom-strip"><div class="metric"><span class="metric-icon">▧</span><div><small>分项建筑面积合计</small><b>2,070.80 <em>㎡</em></b></div></div><div class="metric"><span class="metric-icon warm">▤</span><div><small>中央综合大厅</small><b>434.54 <em>㎡</em></b></div></div><div class="metric"><span class="metric-icon mint">⌂</span><div><small>图纸附注 · 居室与床位</small><b>28 间 <em>／57 床</em></b></div></div><div class="metric metric-note"><span class="tiny-label">MODEL STATUS</span><b>V3 · 已确认布局</b><small>程序化设施模型，可逐项替换授权 GLB 资产</small></div></div>
+    </section>
+    <aside class="inspector"><div class="inspector-head"><div><span class="tiny-label">AREA DETAILS</span><h2 id="detail-title">空间信息</h2></div></div><div class="detail-card"><div class="detail-image"><span id="detail-code">NS</span><div class="image-glow"></div><small id="detail-type">CAMPUS OVERVIEW</small></div><div class="detail-copy"><h3 id="detail-name">院区整体场景</h3><p id="detail-text">基于当前取得的建筑平面图建立的空间布局原型，可进行院区浏览、中央大厅查看和智能设备方案演示。</p></div><div class="detail-stats"><div><small>空间类型</small><b id="detail-kind">综合康养</b></div><div><small>图纸面积</small><b id="detail-area">约 2,070㎡</b></div></div></div>
+      <div class="inspector-section"><div class="section-title"><b>空间分区</b><small>6 ZONES</small></div><div class="zone-list" id="zone-list"></div></div>
+      <div class="inspector-section device-summary"><div class="section-title"><b>V1.3 智能设备方案</b><span class="demo-badge">模拟</span></div><div class="device-line"><span class="device-icon call">✳</span><div><b>护理呼叫响应</b><small>57 床头呼叫 · 31 卫浴拉绳</small></div><span class="device-state">已布置</span></div><div class="device-line"><span class="device-icon wifi">⌁</span><div><b>无线与物联点位</b><small>17 AP · 13 公共区摄像机</small></div><span class="device-state">已布置</span></div><label class="scenario-label" for="scenario-select">模拟事件</label><select class="scenario-select" id="scenario-select"></select><button class="device-demo-btn" id="alarm-demo-btn">开始模拟处置 ↗</button><div class="scenario-status" id="scenario-status">选择事件后开始演示</div><div class="scenario-stages" id="scenario-stages"></div><small class="device-caveat">本地模拟数据；设备外形与安装位置待现场深化。</small></div>
+      <div class="source-note"><span>i</span><p>建筑关系和房床数量按已确认图及 V1.3 方案表建立；入口、外围间距、功能分隔与设备点位仍需现场核对。模型用于方案演示。</p></div>
+    </aside>
+  </main>
+</div>
+
+<footer class="page-foot">
+  <div class="wrap foot-in">
+    <div><b>红泥物联 HONGNI IOT</b><p>场景仿真与设备点位为方案示意，实际以现场勘测与深化设计为准。</p></div>
+    <a class="foot-back" href="../index.html">← 返回官网首页</a>
+  </div>
+  <div class="foot-bot"><span>© 2026 红泥物联 HONGNI IOT</span><span>院区数字孪生 · 交互原型 · V3</span></div>
+</footer>
+
+<script>
+  const burger=document.getElementById('burger'),menu=document.getElementById('mobileMenu');
+  if(burger&&menu){burger.addEventListener('click',()=>menu.classList.toggle('open'));menu.addEventListener('click',e=>{if(e.target.tagName==='A')menu.classList.remove('open')});}
+  // 首次引导：仅第一次进入显示，之后记忆（P5 易用性）
+  (function(){
+    const KEY='nanshi-guide-seen', guide=document.getElementById('guide');
+    if(!guide) return;
+    let seen=false; try{ seen=localStorage.getItem(KEY)==='1'; }catch(_){}
+    if(seen) return;
+    // 等场景 loading 结束后再弹出，避免遮挡构建过程
+    const timer=setInterval(()=>{
+      const loading=document.getElementById('loading');
+      if(!loading || loading.classList.contains('done')){
+        clearInterval(timer); guide.hidden=false;
+      }
+    },300);
+    const close=()=>{ guide.hidden=true; try{localStorage.setItem(KEY,'1');}catch(_){} };
+    document.getElementById('guideOk')?.addEventListener('click',close);
+    document.getElementById('guideClose')?.addEventListener('click',close);
+  })();
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# 院区数字孪生模块（nanshi）
+
+南市街道区域养老服务中心 Three.js V3 场景，作为红泥物联官网的独立模块部署于 `https://wisdomdance.cn/iot/nanshi/`。
+
+## 架构
+
+- 纯静态 ES module + 独立 importmap。`vendor/` 内置 three **0.170**（min）+ OrbitControls + GLTFLoader + BufferGeometryUtils，与官网主站的 r160 模块隔离，互不影响。
+- `src/*.js` 为 V3 内核，仅作 3 处适配：去掉 Vite 专有的 `import './style.css'`、`scenarios.json` 转 `scenarios.js`（原生 ESM 不能直接 import JSON）、GLTF 改相对路径。场景逻辑未改。
+- 源码来自 `丁峰项目方案/outputs/南市街道康养中心-Codex交接包/09-ThreeJS-V3/`，后续内核更新需同步这三处适配。
+
+## 诊断接口（浏览器控制台）
+
+`window.__nanshiScene` 暴露的是**只读快照对象/属性**，按属性读取，不要当函数调用：
+
+```js
+window.__nanshiScene.countMismatches        // 数组，设备数量差异，正常为 []
+window.__nanshiScene.seatingAudit           // 对象，如 { checked: 42, faults: [] }
+window.__nanshiScene.sceneReadyMs           // 场景构建耗时(ms)
+window.__nanshiScene.getWheelchairAssetState()  // 函数，返回 'loaded' / 'fallback'
+window.__nanshiScene.getRenderStats()       // 函数，返回 draw call 等
+```
+
+> 旧交接文档曾把 `countMismatches`/`seatingAudit` 写成可调用形式，照抄会得到 `TypeError`。本模块以属性形式暴露，按上面写法读取。
+
+## 已实施的优化
+
+- P5 易用性：首次进入显示 3 步引导浮层（localStorage 记忆，不重复打扰）；切到智能点位等视角时自动开启设备图层。
+- P2 性能：移动端/小屏像素比上限降到 1.25（桌面 1.5）；场景离屏或页面隐藏时暂停渲染。
+
+## 待优化（后续）
+
+- P1 写实化：主体建筑 PBR 材质、精细人物与关键设备 GLTF 替换（需授权素材）。
+- P4 架构：1,353 行 `main.js` 按功能拆模块，引入 TypeScript 与自动化测试。

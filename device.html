@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设备详情 · 红泥物联</title>
+<meta name="description" content="红泥物联适老化智能终端详情：产品参数、使用场景仿真与数据接口契约，覆盖睡眠监测、健康检测、紧急呼救、定位守护与无障碍生活。">
+<link rel="canonical" href="https://wisdomdance.cn/iot/device.html">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="product">
+<meta property="og:title" content="设备详情 · 红泥物联">
+<meta property="og:description" content="适老化智能终端参数、场景仿真与数据接口说明。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F5F7;--paper:#FBFAF8;--white:#FFFFFF;--ink:#1D1D1F;--soft:#5A5A5E;--faint:#6E6E73;
+    --cinnabar:#C4452F;--cinnabar-d:#A83824;--cinnabar-l:#D98254;--jade:#2E8B79;--line:#E5E5EA;
+    --sans:"Inter","Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    --serif:"Noto Serif SC","Songti SC",SimSun,serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+    --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  }
+  h1,h2,h3,h4{font-family:var(--serif)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:hidden;scroll-padding-top:76px}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-top:60px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  a{color:inherit;text-decoration:none}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;background:rgba(245,245,247,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+  .nav-in{max-width:1080px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .back{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .back .ar{width:18px;height:18px;transition:transform .2s}
+  .back:hover .ar{transform:translateX(-3px)}
+  .crumb{font-size:15px;color:var(--faint);flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dev-contact{background:var(--ink);color:#fff;font-size:14px;padding:10px 20px;border-radius:22px;font-weight:600;transition:.25s;border:none;cursor:pointer;font-family:var(--sans);flex:0 0 auto;white-space:nowrap}
+  .dev-contact:hover{background:var(--cinnabar)}
+  .nav-logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;white-space:nowrap}
+  .nav-logo .seal{width:27px;height:27px;background:var(--cinnabar);border-radius:6px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+
+  /* HERO */
+  .hero{padding:48px 0 56px;background:linear-gradient(180deg,#FBFBFC,#F5F5F7)}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .hero-img{background:#fff;border-radius:24px;aspect-ratio:1/1;display:grid;place-items:center;padding:34px;box-shadow:0 24px 60px rgba(60,40,30,.1),inset 0 0 0 1px rgba(0,0,0,.03)}
+  .hero-img img{width:100%;height:100%;object-fit:contain}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:12px;font-weight:600;padding:6px 12px;border-radius:18px;letter-spacing:.02em}
+  .badge.cat{background:rgba(196,69,47,.1);color:var(--cinnabar)}
+  .badge.model{background:var(--white);border:1px solid var(--line);color:var(--faint);font-family:var(--mono);font-weight:500}
+  .badge.sleep{background:rgba(46,139,121,.12);color:var(--jade)}
+  .hero h1{font-size:clamp(32px,4vw,50px);font-weight:700;letter-spacing:-.04em;line-height:1.16}
+  .hero .lead{font-size:17px;color:var(--soft);line-height:1.8;margin-top:18px;max-width:520px}
+  .hero .keymetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+  .km{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+  .km .v{font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .km .v.jade{color:var(--jade)}.km .v.cin{color:var(--cinnabar)}
+  .km .l{font-size:12px;color:var(--soft);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero .cta-row{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:13px 22px;border-radius:24px;transition:.25s;cursor:pointer;border:none;font-family:var(--sans)}
+  .btn.primary{background:var(--cinnabar);color:#fff}
+  .btn.primary:hover{background:#A83824;transform:translateY(-2px)}
+  .btn.ghost{background:var(--white);color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
+
+  /* SECTION */
+  section.blk{padding:clamp(60px,7vw,88px) 0}
+  .blk-head{margin-bottom:32px}
+  .secno{font-family:var(--mono);font-size:12px;color:var(--cinnabar);font-weight:600;letter-spacing:.06em}
+  .blk-head h2{font-size:clamp(28px,3.6vw,42px);font-weight:700;letter-spacing:-.035em;margin-top:8px}
+  .blk-head p{font-size:15px;color:var(--soft);line-height:1.7;margin-top:10px;max-width:620px}
+
+  /* SCENE SIMULATOR */
+  .sim{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--white);box-shadow:0 16px 44px rgba(0,0,0,.05)}
+  .sim-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#FAFAFC;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap}
+  .sim-top .live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);font-weight:500}
+  .sim-top .live .dot{width:8px;height:8px;border-radius:50%;background:var(--jade);box-shadow:0 0 0 4px rgba(46,139,121,.14);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(46,139,121,.14)}50%{box-shadow:0 0 0 8px rgba(46,139,121,.04)}}
+  .sim-top .sim-btns{display:flex;gap:8px}
+  .sim-btn{font-size:12px;font-weight:600;padding:8px 14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.2s;font-family:var(--sans)}
+  .sim-btn:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+  .sim-btn.fire{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+  .sim-btn.fire:hover{background:#A83824;color:#fff}
+  .sim-body{display:grid;grid-template-columns:1.15fr .85fr;min-height:360px}
+  .sim-canvas{position:relative;background:linear-gradient(160deg,#F8F8FA,#F0F0F3);padding:26px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  .sim-readout{border-left:1px solid var(--line);padding:26px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+  .ro{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .ro:last-child{border-bottom:none}
+  .ro .l{font-size:14px;color:var(--soft)}
+  .ro .v{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .ro .v.jade{color:var(--jade)}.ro .v.cin{color:var(--cinnabar)}
+  .ro .v small{font-size:13px;color:var(--faint);font-weight:500;margin-left:2px}
+  .sim-caption{font-size:14px;color:var(--faint);padding:12px 20px;background:#FAFAFC;border-top:1px solid var(--line);line-height:1.6}
+  .toast{position:absolute;top:16px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transition:.35s;pointer-events:none;z-index:5;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.alert{background:var(--cinnabar)}
+
+  /* 场景 canvas 各类型 */
+  .station-ring{position:relative;width:210px;height:210px;margin:0 auto}
+  .station-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:#E8E8EC;stroke-width:12}
+  .ring-fg{fill:none;stroke:var(--jade);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-center .big{font-size:44px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .ring-center .cap{font-size:13px;color:var(--soft);margin-top:2px}
+  .wave-live{width:100%;height:64px;margin-top:20px}
+  .stage-pills{display:flex;gap:6px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+  .stage-pills span{font-size:12px;padding:5px 10px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--soft)}
+  .stage-pills span.on{background:var(--jade);color:#fff;border-color:var(--jade)}
+  .map-stage{position:relative;width:100%;height:240px;border-radius:14px;overflow:hidden;background:#EDEEF0}
+  .map-stage svg{width:100%;height:100%}
+  .map-pin{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--cinnabar);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:left 1.2s ease,top 1.2s ease}
+  .house-stage{position:relative;width:100%;height:240px;border-radius:14px;background:linear-gradient(135deg,#F5F3EE,#EBE8E0);border:1px solid #E2DED4}
+  .house-room{position:absolute;border:2px solid #D5D0C4;border-radius:8px;background:rgba(255,255,255,.5)}
+  .house-room span{position:absolute;top:6px;left:8px;font-size:12px;color:var(--soft)}
+  .sensor-dot{position:absolute;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--jade);box-shadow:0 2px 8px rgba(0,0,0,.1);transition:.3s;font-size:13px}
+  .sensor-dot.hot{border-color:var(--cinnabar);background:var(--cinnabar);transform:scale(1.25);box-shadow:0 0 0 8px rgba(196,69,47,.15)}
+  .screen-stage{width:100%;height:240px;border-radius:14px;background:linear-gradient(150deg,#1C1E22,#0C0D0F);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#D8D8DC;position:relative;overflow:hidden}
+  .screen-stage .num{font-size:64px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}
+  .screen-stage .unit{font-size:15px;color:#B0B0B6;margin-top:4px}
+  .screen-stage .scanline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--jade),transparent);animation:scan 3s linear infinite;opacity:.6}
+  @keyframes scan{0%{top:0}100%{top:100%}}
+  .voice-wave{display:flex;align-items:center;justify-content:center;gap:5px;height:90px}
+  .voice-wave i{width:5px;border-radius:3px;background:var(--jade);animation:vw 1s ease-in-out infinite}
+  @keyframes vw{0%,100%{height:12px;opacity:.5}50%{height:64px;opacity:1}}
+  .voice-text{text-align:center;font-size:16px;color:var(--soft);margin-top:8px}
+
+  /* PARAMS */
+  .param-panel{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--white)}
+  .param-row{display:grid;grid-template-columns:180px 1fr;border-bottom:1px solid var(--line)}
+  .param-row:last-child{border-bottom:none}
+  .param-row .k{background:#FAFAFC;padding:15px 20px;font-size:14px;color:var(--soft);font-weight:600;border-right:1px solid var(--line)}
+  .param-row .v{padding:15px 20px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .feature-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+  .feature-list li{font-size:14px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:9px;align-items:flex-start;line-height:1.55}
+  .feature-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cinnabar);flex:0 0 auto;margin-top:7px}
+  .price-table{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px;background:var(--white);border-radius:12px;overflow:hidden}
+  .price-table th,.price-table td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  .price-table th{background:#FAFAFC;color:var(--soft);font-weight:600;font-size:13px}
+  .price-table td{font-variant-numeric:tabular-nums}
+  .price-table tr:last-child td{border-bottom:none}
+  .price-note{font-size:14px;color:var(--faint);margin-top:10px;line-height:1.6}
+
+  /* API */
+  .api-wrap{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+  .api-tabs{display:flex;gap:0;background:#FAFAFC;border-bottom:1px solid var(--line);overflow-x:auto}
+  .api-tab{flex:0 0 auto;padding:14px 20px;font-size:14px;font-weight:600;color:var(--faint);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;font-family:var(--sans);background:none;border-top:none;border-left:none;border-right:none}
+  .api-tab:hover{color:var(--ink)}
+  .api-tab.active{color:var(--cinnabar);border-bottom-color:var(--cinnabar)}
+  .api-pane{display:none;padding:28px}.api-pane.active{display:block}
+  .api-label{font-size:13px;color:var(--soft);font-weight:600;letter-spacing:.04em;margin-bottom:12px}
+  .topic-box{background:#F4F4F6;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;word-break:break-all}
+  .topic-box .tag{font-size:12px;color:var(--jade);font-family:var(--sans);font-weight:600;flex:0 0 auto}
+  .field-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
+  .field-table th,.field-table td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  .field-table th{background:#FAFAFC;font-size:13px;color:var(--soft);font-weight:600}
+  .field-table code{font-family:var(--mono);font-size:13px;color:var(--cinnabar);background:rgba(196,69,47,.06);padding:2px 6px;border-radius:5px}
+  .field-table .type{font-family:var(--mono);font-size:12px;color:var(--jade)}
+  .code-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+  .copy-btn{font-size:12px;font-weight:600;padding:7px 13px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--soft);cursor:pointer;font-family:var(--sans)}
+  .copy-btn:hover{border-color:var(--ink);color:var(--ink)}
+  pre.code{background:#1D1D1F;color:#E4E4E8;border-radius:12px;padding:20px 22px;font-family:var(--mono);font-size:14px;line-height:1.7;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  .code .key{color:#8FD9C6}.code .str{color:#E8B98A}.code .num{color:#A8C7E8}.code .bool{color:#D9A5C4}
+  .proto-note{font-size:14px;color:var(--soft);line-height:1.9;margin-top:18px}
+  .proto-note b{color:var(--ink);font-weight:600}
+
+  /* RELATED */
+  .related{background:var(--white);padding:clamp(56px,7vw,80px) 0}
+  .rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  .rel-card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center;transition:.25s;cursor:pointer;background:var(--white)}
+  .rel-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.07)}
+  .rel-card img{width:74px;height:74px;object-fit:contain;background:var(--bg);border-radius:10px;padding:6px;flex:0 0 auto}
+  .rel-card .info{min-width:0}
+  .rel-card h4{font-size:14px;font-weight:600;line-height:1.35}
+  .rel-card .m{font-family:var(--mono);font-size:12px;color:var(--cinnabar);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  footer{background:#1D1D1F;color:#86868B;padding:36px 0;font-size:13px;text-align:center}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:28px}
+    .hero-img{max-width:400px;margin:0 auto}
+    .sim-body{grid-template-columns:1fr}
+    .sim-readout{border-left:none;border-top:1px solid var(--line)}
+    .feature-list{grid-template-columns:1fr}
+    .rel-grid{grid-template-columns:1fr}
+    .crumb{display:none}
+  }
+  @media(max-width:560px){
+    .hero{padding:32px 0 40px}
+    .hero h1{font-size:31px}
+    .hero .keymetrics{grid-template-columns:repeat(2,1fr)}
+    .param-row{grid-template-columns:1fr}
+    .param-row .k{border-right:none;border-bottom:1px solid var(--line);padding:12px 16px}
+    .param-row .v{padding:14px 16px}
+    .api-pane{padding:18px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="back" href="index.html" id="backLink"><svg class="ar" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l-6 6 6 6"/></svg>返回产品体系</a>
+    <span class="crumb" id="crumb"></span>
+    <button class="dev-contact" id="navContact" type="button">联系咨询</button>
+    <a class="nav-logo" href="index.html"><span class="seal">红</span>红泥物联</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-img"><img id="heroImg" src="" alt=""></div>
+    <div>
+      <div class="badges" id="badges"></div>
+      <h1 id="devName">加载中…</h1>
+      <p class="lead" id="devLead"></p>
+      <div class="keymetrics" id="keyMetrics"></div>
+      <div class="cta-row">
+        <button class="btn primary" onclick="document.getElementById('scene').scrollIntoView({behavior:'smooth'})">查看使用场景仿真</button>
+        <button class="btn ghost" onclick="document.getElementById('api').scrollIntoView({behavior:'smooth'})">数据接口文档</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="blk wrap" id="scene">
+  <div class="blk-head">
+    <div class="secno">01 / SCENARIO</div>
+    <h2>使用场景仿真</h2>
+    <p id="sceneDesc"></p>
+  </div>
+  <div class="sim">
+    <div class="sim-top">
+      <div class="live"><span class="dot"></span>设备实时数据 · 模拟演示</div>
+      <div class="sim-btns" id="simBtns"></div>
+    </div>
+    <div class="sim-body">
+      <div class="sim-canvas" id="simCanvas"></div>
+      <div class="sim-readout" id="simReadout"></div>
+    </div>
+    <div class="sim-caption" id="simCaption"></div>
+  </div>
+</section>
+
+<section class="blk wrap" id="params">
+  <div class="blk-head">
+    <div class="secno">02 / SPECIFICATIONS</div>
+    <h2>详细参数</h2>
+    <p>以下参数来自原厂产品资料，型号与规格一一对应。</p>
+  </div>
+  <div class="feature-list" id="featureList"></div>
+  <div class="param-panel" id="paramPanel" style="margin-top:24px"></div>
+</section>
+
+<section class="blk wrap" id="api">
+  <div class="blk-head">
+    <div class="secno">03 / DATA INTERFACE</div>
+    <h2>数据接口</h2>
+    <p>设备通过 MQTT 上报遥测与告警，平台通过 RESTful API 下发指令。以下为本机型的数据契约示例，接入口径以实际对接文档为准。</p>
+  </div>
+  <div class="api-wrap">
+    <div class="api-tabs" id="apiTabs">
+      <button class="api-tab active" data-p="uplink">数据上报</button>
+      <button class="api-tab" data-p="alarm">告警推送</button>
+      <button class="api-tab" data-p="protocol">对接协议</button>
+    </div>
+    <div class="api-pane active" id="pane-uplink"></div>
+    <div class="api-pane" id="pane-alarm"></div>
+    <div class="api-pane" id="pane-protocol"></div>
+  </div>
+</section>
+
+<section class="related">
+  <div class="wrap">
+    <div class="blk-head" style="margin-bottom:0">
+      <div class="secno">MORE</div>
+      <h2>同类设备</h2>
+    </div>
+    <div class="rel-grid" id="relGrid"></div>
+  </div>
+</section>
+
+<footer>© 2026 红泥物联 HONGNI IOT · 适老化智能产品体系 · 设备详情<br><span style="display:inline-block;margin-top:10px">源头厂家销售 · <a href="tel:19891412142" class="cc-trigger" style="color:inherit;text-decoration:underline;cursor:pointer">19891412142</a></span></footer>
+
+<link rel="stylesheet" href="consult-widget.css">
+<link rel="stylesheet" href="contact-card.css">
+<script src="devices-data.js"></script>
+<script src="consult-widget.js"></script>
+<script src="contact-card.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+const id=qs.get('id')||'d001';
+const dev=DEVICES.find(x=>x.id===id)||null;
+const CATNAME={sleep:'睡眠监测',watch:'智能手表/手环',locator:'定位守护',alarm:'报警器/传感器',health:'健康检测',care:'看护通讯',life:'生活辅助',other:'智能监护'};
+
+if(!dev){
+  document.title='未找到该设备 · 红泥物联';
+  $('devName').textContent='未找到该设备';
+  $('devLead').textContent='该型号可能已下架，或链接有误。请返回产品体系浏览全部在册机型。';
+  const img=$('heroImg');if(img)img.style.display='none';
+  $('badges').innerHTML='';$('keyMetrics').innerHTML='';
+  $('sceneDesc').textContent='';$('featureList').innerHTML='';$('paramPanel').innerHTML='';
+  $('simCanvas').innerHTML='';$('simReadout').innerHTML='';$('simCaption').innerHTML='';$('simBtns').innerHTML='';
+  $('relGrid').innerHTML='<a class="rel-card" href="index.html#catalog"><div class="info"><h4>返回产品体系</h4><div class="m">浏览全部 86 款机型</div></div></a>';
+  document.querySelectorAll('.cta-row .btn').forEach(b=>b.style.display='none');
+}else{
+
+/* ===== HERO 渲染 ===== */
+document.title=dev.name+' · 设备详情 · 红泥物联';
+$('crumb').textContent='产品体系 / '+CATNAME[dev.cat]+' / '+dev.name;
+$('heroImg').src='assets/devices/'+dev.img;
+$('heroImg').alt=dev.name;
+$('heroImg').onerror=function(){this.style.display='none';};
+$('badges').innerHTML='<span class="badge cat">'+CATNAME[dev.cat]+'</span>'+
+  (dev.cat==='sleep'?'<span class="badge sleep">睡眠重点推荐</span>':'')+
+  '<span class="badge model">'+dev.model+'</span>';
+$('devName').textContent=dev.name;
+$('devLead').textContent=dev.feat&&dev.feat.length>10 ? dev.feat : (dev.sceneDesc+'。');
+const kms=(dev.metrics||[]).slice(0,4);
+$('keyMetrics').innerHTML=kms.map((m,i)=>'<div class="km"><div class="v '+((i%2===0)?'jade':'cin')+'">'+(m[0].length>6?m[0].slice(0,5):m[0])+'</div><div class="l">'+(m[0].length>6?m[0]:(m[1]?m[0]+' / '+m[1]:m[0]))+'</div></div>').join('');
+
+/* ===== 场景仿真 ===== */
+$('sceneDesc').textContent=(dev.sceneDesc||'设备使用场景')+'。点击「模拟触发」观察告警联动与数据变化。';
+let alertOn=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function canvasByType(t){
+  switch(t){
+    case 'sleep': return `
+      <div class="station-ring">
+        <svg viewBox="0 0 210 210"><circle class="ring-bg" cx="105" cy="105" r="88"/><circle id="ringFg" class="ring-fg" cx="105" cy="105" r="88" stroke-dasharray="553" stroke-dashoffset="120"/></svg>
+        <div class="ring-center"><div class="big" id="ringVal">68</div><div class="cap">心率 bpm</div></div>
+      </div>
+      <div class="stage-pills" id="stagePills"><span>清醒</span><span>浅睡</span><span class="on">深睡</span><span>REM</span></div>`;
+    case 'watch': return `
+      <div class="station-ring">
+        <svg viewBox="0 0 210 210"><circle class="ring-bg" cx="105" cy="105" r="88"/><circle id="ringFg" class="ring-fg" cx="105" cy="105" r="88" stroke-dasharray="553" stroke-dashoffset="105"/></svg>
+        <div class="ring-center"><div class="big jade" style="color:var(--jade)" id="ringVal">98</div><div class="cap">血氧 %</div></div>
+      </div>
+      <div class="stage-pills" id="stagePills"><span>心率</span><span class="on">血氧</span><span>血压</span><span>计步</span></div>`;
+    case 'locator': return `
+      <div class="map-stage">
+        <svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#EDEEF0"/>
+          <path d="M0 60 Q80 40 160 70 T400 50 M0 150 Q100 170 200 140 T400 160 M60 0 Q50 120 90 240 M280 0 Q300 120 260 240" stroke="#D8DADD" stroke-width="2" fill="none"/>
+          <rect x="120" y="60" width="150" height="90" rx="10" fill="none" stroke="#2E8B79" stroke-width="2" stroke-dasharray="6 5" opacity=".55"/>
+          <text x="130" y="82" font-size="12" fill="#2E8B79">电子围栏</text>
+        </svg>
+        <div class="map-pin" id="mapPin" style="left:52%;top:46%"></div>
+      </div>`;
+    case 'alarm': return `
+      <div class="house-stage">
+        <div class="house-room" style="left:5%;top:6%;width:43%;height:42%"><span>客厅</span></div>
+        <div class="house-room" style="left:52%;top:6%;width:43%;height:42%"><span>卧室</span></div>
+        <div class="house-room" style="left:5%;top:52%;width:43%;height:42%"><span>厨房</span></div>
+        <div class="house-room" style="left:52%;top:52%;width:43%;height:42%"><span>卫生间</span></div>
+        <div class="sensor-dot" id="sensor1" style="left:20%;top:26%"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12 2c1 4-3 5-3 9a5 5 0 0 0 10 0c0-2-1-3.5-2-5-.5 1.5-1.5 2-2 2 .5-2.5-1-5-3-6z"/></svg></div>
+        <div class="sensor-dot" id="sensor2" style="left:70%;top:26%"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h9a3 3 0 1 0-3-3M3 12h13a3 3 0 1 1-3 3M3 16h6"/></svg></div>
+        <div class="sensor-dot" id="sensor3" style="left:20%;top:72%"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></div>
+      </div>`;
+    case 'health': return `
+      <div class="screen-stage"><div class="scanline"></div><div class="num" id="ringVal">6.2</div><div class="unit">mmol/L · 血糖检测</div></div>`;
+    case 'care': return `
+      <div class="screen-stage"><div class="scanline"></div>
+        <div style="width:96px;height:96px;border-radius:50%;background:var(--jade);display:grid;place-items:center"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg></div>
+        <div style="margin-top:14px;font-size:14px;color:#B8B8BE" id="careState">视频看护 · 在线</div>
+      </div>`;
+    case 'life': return `
+      <div class="voice-wave"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.25s"></i></div>
+      <div class="voice-text" id="voiceText">待机中 · 语音播报准备就绪</div>`;
+    default: return `
+      <div class="screen-stage"><div class="scanline"></div>
+        <div style="font-size:20px;color:#D8D8DC" id="postureTxt">姿态识别 · 站立</div>
+        <div class="num" style="font-size:44px;margin-top:10px" id="ringVal">72</div><div class="unit">心率 bpm</div>
+      </div>`;
+  }
+}
+$('simCanvas').innerHTML=canvasByType(dev.sceneType)+'<div class="toast" id="toast"></div>';
+
+const baseVals={'sleep':['心率','68','bpm'],'watch':['血氧','98','%'],'locator':['定位源','GPS+北斗',''],'alarm':['在线状态','正常',''],'health':['检测值','5.6','mmol/L'],'care':['视频在线','是',''],'life':['设备状态','待机',''],'other':['心率','72','bpm']};
+function readoutHTML(vals){
+  return vals.map((v,i)=>'<div class="ro"><span class="l">'+esc(v[0])+'</span><span class="v '+((i%2===0)?'jade':'cin')+'">'+esc(v[1])+(v[2]?'<small>'+esc(v[2])+'</small>':'')+'</span></div>').join('');
+}
+function defaultVals(){
+  const b=baseVals[dev.sceneType]||baseVals.other;
+  let v=(dev.metrics||[]).map((m,i)=>[m[0], i===0?b[1]:(m[1]?{'bpm':'76','%':'98','次/分':'16','mmHg':'118/76'}[m[1]]||'正常':'正常'), m[1]]);
+  if(dev.sceneType==='sleep')v=[['心率','68','bpm'],['呼吸率','16','次/分'],['在床状态','在床',''],['睡眠分期','深睡','']];
+  if(dev.sceneType==='watch')v=[['心率','76','bpm'],['血氧','98','%'],['血压','118/76','mmHg'],['定位','已连接','']];
+  if(dev.sceneType==='health')v=[['检测项目','血糖',''],['检测值','5.6','mmol/L'],['参考区间','3.9-6.1',''],['报告状态','正常','']];
+  if(dev.sceneType==='locator')v=[['定位源','GPS+北斗',''],['定位精度','12 m',''],['围栏状态','围栏内',''],['电量','64 %','']];
+  if(dev.sceneType==='alarm')v=[['传感器','烟雾/燃气',''],['告警状态','正常',''],['在线状态','在线',''],['电量','91 %','']];
+  if(dev.sceneType==='care')v=[['通话状态','空闲',''],['视频在线','是',''],['AI 交互','待命',''],['电量','73 %','']];
+  if(dev.sceneType==='life')v=[['设备状态','待机',''],['语音播报','就绪',''],['安全保护','正常',''],['电量','88 %','']];
+  return v;
+}
+$('simReadout').innerHTML=readoutHTML(defaultVals());
+$('simCaption').textContent='场景数据为交互演示用途，用于说明设备上报字段与告警联动流程，非真实实时数据。';
+
+/* 仿真按钮 */
+const btnCfg={
+  sleep:[['刷新体征','refresh'],['模拟离床告警','fire']],
+  watch:[['刷新体征','refresh'],['模拟 SOS','fire']],
+  locator:[['刷新定位','refresh'],['模拟越界','fire']],
+  alarm:[['传感器自检','refresh'],['模拟告警触发','fire']],
+  health:[['重新检测','refresh'],['模拟异常值','fire']],
+  care:[['发起呼叫','refresh'],['模拟语音呼救','fire']],
+  life:[['语音播报','refresh'],['模拟安全告警','fire']],
+  other:[['刷新体征','refresh'],['模拟跌倒','fire']]
+};
+const bc=btnCfg[dev.sceneType]||btnCfg.other;
+$('simBtns').innerHTML='<button class="sim-btn" id="btnRefresh">'+bc[0][0]+'</button><button class="sim-btn fire" id="btnFire">'+bc[1][0]+'</button>';
+
+function toast(msg,isAlert){
+  const t=$('toast');if(!t)return;
+  t.textContent=msg;t.className='toast show'+(isAlert?' alert':'');
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.className='toast',2600);
+}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+$('btnRefresh').addEventListener('click',()=>{
+  let v;
+  switch(dev.sceneType){
+    case 'sleep': v=[['心率',rand(62,78)+'','bpm'],['呼吸率',rand(14,19)+'','次/分'],['在床状态','在床',''],['睡眠分期',['深睡','浅睡','REM'][rand(0,2)],'']];
+      const r=$('ringVal');if(r)r.textContent=v[0][1];break;
+    case 'watch': v=[['心率',rand(68,88)+'','bpm'],['血氧',rand(96,99)+'','%'],['血压',rand(112,126)+'/'+rand(72,82),'mmHg'],['定位','已连接','']];
+      const r2=$('ringVal');if(r2)r2.textContent=v[1][1];break;
+    case 'locator': v=[['定位源','GPS+北斗',''],['定位精度',rand(8,20)+' m',''],['围栏状态','围栏内',''],['电量',rand(50,90)+' %','']];
+      const pin=$('mapPin');if(pin){pin.style.left=rand(45,60)+'%';pin.style.top=rand(40,55)+'%';}break;
+    case 'health': v=[['检测项目','血糖',''],['检测值',(5+Math.random()*1.5).toFixed(1),'mmol/L'],['参考区间','3.9-6.1',''],['报告状态','正常','']];
+      const r3=$('ringVal');if(r3)r3.textContent=v[1][1];break;
+    case 'care': v=[['通话状态','空闲',''],['视频在线','是',''],['AI 交互','待命',''],['电量',rand(60,90)+' %','']];break;
+    case 'life': v=[['设备状态','待机',''],['语音播报','已就绪',''],['安全保护','正常',''],['电量',rand(70,95)+' %','']];
+      const vt=$('voiceText');if(vt)vt.textContent='语音播报：设备状态正常';break;
+    default: v=[['姿态识别','站立',''],['心率',rand(66,82)+'','bpm'],['呼吸率',rand(14,20)+'','次/分'],['异常标记','无','']];break;
+  }
+  $('simReadout').innerHTML=readoutHTML(v);
+  toast('数据已刷新');
+});
+
+$('btnFire').addEventListener('click',()=>{
+  const a=dev.alarm||{msg:'告警事件',event:'sos'};
+  let v;
+  switch(dev.sceneType){
+    case 'sleep': v=[['心率','82','bpm'],['呼吸率','19','次/分'],['在床状态','离床',''],['睡眠分期','清醒','']];toast(''+a.msg,true);break;
+    case 'watch': v=[['心率','112','bpm'],['血氧','96','%'],['血压','132/86','mmHg'],['定位','已上报','']];toast(''+a.msg,true);break;
+    case 'locator': v=[['定位源','GPS+北斗',''],['定位精度','9 m',''],['围栏状态','已越界',''],['电量','62 %','']];
+      const pin=$('mapPin');if(pin){pin.style.left='78%';pin.style.top='72%';}toast(''+a.msg,true);break;
+    case 'alarm': v=[['传感器','燃气探测',''],['告警状态','触发',''],['在线状态','在线',''],['联动','声光+电话通知','']];
+      ['sensor1','sensor2','sensor3'].forEach((s,i)=>{const e=$(s);if(e)e.classList.toggle('hot',i===1);});toast(''+a.msg,true);break;
+    case 'health': v=[['检测项目','血糖',''],['检测值','7.8','mmol/L'],['参考区间','3.9-6.1',''],['报告状态','异常','']];
+      const r=$('ringVal');if(r)r.textContent='7.8';toast(''+a.msg,true);break;
+    case 'care': v=[['通话状态','呼救中',''],['视频在线','是',''],['AI 交互','已唤醒',''],['电量','71 %','']];
+      const cs=$('careState');if(cs)cs.textContent='语音呼救 · 推送家属';toast(''+a.msg,true);break;
+    case 'life': v=[['设备状态','保护触发',''],['语音播报','警报',''],['安全保护','已断电',''],['电量','85 %','']];
+      const vt=$('voiceText');if(vt)vt.textContent='安全保护已触发，语音警报播报中';toast(''+a.msg,true);break;
+    default: v=[['姿态识别','跌倒',''],['心率','92','bpm'],['呼吸率','24','次/分'],['异常标记','是','']];
+      const pt=$('postureTxt');if(pt)pt.textContent='姿态识别 · 跌倒';toast(''+a.msg,true);break;
+  }
+  $('simReadout').innerHTML=readoutHTML(v);
+});
+
+/* ===== 详细参数 ===== */
+const feats=dev.feat?dev.feat.split(/[\n、；;]+/).map(s=>s.trim()).filter(s=>s.length>1).slice(0,8):[];
+$('featureList').innerHTML=feats.length?feats.map(f=>'<li>'+esc(f)+'</li>').join(''):'<li>'+esc(dev.sceneDesc)+'</li>';
+$('paramPanel').innerHTML=(dev.params||[]).map(p=>'<div class="param-row"><div class="k">'+(esc(p.k)||'规格')+'</div><div class="v">'+esc(p.v)+'</div></div>').join('')+
+  '<div class="param-row"><div class="k">产品型号</div><div class="v">'+esc(dev.model)+'</div></div>'+
+  '<div class="param-row"><div class="k">所属分类</div><div class="v">'+CATNAME[dev.cat]+'</div></div>';
+/* ===== 数据接口 ===== */
+function highlight(obj){
+  let s=JSON.stringify(obj,null,2);
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(?:[^"\\]|\\.)*")(\s*:)/g,'<span class="key">$1</span>$2')
+    .replace(/:\s*("(?:[^"\\]|\\.)*")/g,': <span class="str">$1</span>')
+    .replace(/:\s*(true|false)/g,': <span class="bool">$1</span>')
+    .replace(/:\s*(-?\d+\.?\d*)/g,': <span class="num">$1</span>');
+}
+const ex=dev.example||{};
+$('pane-uplink').innerHTML=
+  '<div class="api-label">MQTT 上报主题</div>'+
+  '<div class="topic-box"><span>'+esc(dev.topic)+'</span><span class="tag">PUBLISH</span></div>'+
+  '<div class="api-label">上报字段定义</div>'+
+  '<table class="field-table"><thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead><tbody>'+
+  (dev.uplink||[]).map(f=>'<tr><td><code>'+esc(f[0])+'</code></td><td class="type">'+esc(f[1])+'</td><td>'+esc(f[2])+'</td></tr>').join('')+'</tbody></table>'+
+  '<div class="code-head"><span class="api-label" style="margin:0">数据帧示例（JSON）</span><button class="copy-btn" data-copy="uplinkJson">复制</button></div>'+
+  '<pre class="code" id="uplinkJson">'+highlight(ex)+'</pre>';
+
+$('pane-alarm').innerHTML=
+  '<div class="api-label">告警事件主题</div>'+
+  '<div class="topic-box"><span>iot/v1/{device_id}/alarm/event</span><span class="tag" style="color:var(--cinnabar)">PUBLISH</span></div>'+
+  '<div class="api-label">告警载荷示例</div>'+
+  '<pre class="code" id="alarmJson">'+highlight(dev.alarm)+'</pre>'+
+  '<div class="proto-note"><b>告警等级</b>：info（提示） / warning（预警） / critical（紧急）。<br><b>接警通道</b>：平台推送、短信、电话、微信多端可达；可配置联动规则（声光、阀门、家属通知）。</div>';
+
+$('pane-protocol').innerHTML=
+  '<div class="api-label">通信协议</div>'+
+  '<div class="proto-note">'+
+  '<b>上行（设备 → 平台）</b>：MQTT over TLS，QoS 1，主题 <code style="font-family:var(--mono);color:var(--cinnabar)">iot/v1/{device_id}/…</code>，心跳 60s。<br>'+
+  '<b>下行（平台 → 设备）</b>：MQTT 订阅 <code style="font-family:var(--mono);color:var(--cinnabar)">iot/v1/{device_id}/cmd/down</code>，支持参数配置、远程唤醒、固件升级指令。<br>'+
+  '<b>鉴权</b>：一机一密，设备证书或 Token 鉴权；传输层 TLS 1.2+。<br>'+
+  '<b>数据格式</b>：UTF-8 JSON，时间戳统一 ISO 8601 并带时区。<br>'+
+  '<b>网络制式</b>：4G 全网通 / NB-IoT / WiFi / 蓝牙（依机型而定）。<br>'+
+  '<b>平台对接</b>：医养 SaaS 已内置解析；ISV 可通过开放 API 订阅设备数据与告警事件；MCU 开发者按对接规范接入。'+
+  '</div>'+
+  '<div class="code-head"><span class="api-label" style="margin:0">下行指令示例</span></div>'+
+  '<pre class="code">'+highlight({"cmd":"set_report_interval","params":{"interval_sec":60},"msg_id":"M20261123153001"})+'</pre>';
+
+document.querySelectorAll('.api-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.api-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.api-pane').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    $('pane-'+tab.dataset.p).classList.add('active');
+  });
+});
+document.querySelectorAll('.copy-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const txt=$(b.dataset.copy).textContent;
+    const o=b.textContent;
+    const ok=()=>{b.textContent='已复制';setTimeout(()=>b.textContent=o,1500);};
+    const fail=()=>{b.textContent='复制失败，请手动选择';setTimeout(()=>b.textContent=o,1500);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok).catch(()=>{
+        const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+        let done=false;try{done=document.execCommand('copy');}catch(e){}
+        document.body.removeChild(ta);done?ok():fail();
+      });
+    }else{
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+      let done=false;try{done=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);done?ok():fail();
+    }
+  });
+});
+
+/* ===== 同类设备 ===== */
+const rel=DEVICES.filter(x=>x.cat===dev.cat&&x.id!==dev.id).slice(0,3);
+const rel2=rel.length?rel:DEVICES.filter(x=>x.id!==dev.id).slice(0,3);
+$('relGrid').innerHTML=rel2.map(x=>'<a class="rel-card" href="device.html?id='+x.id+'"><img src="assets/devices/'+x.img+'" alt="'+esc(x.name)+'" loading="lazy"><div class="info"><h4>'+esc(x.name)+'</h4><div class="m">'+esc(x.model)+'</div></div></a>').join('');
+}
+</script>
+</body>
+</html>
