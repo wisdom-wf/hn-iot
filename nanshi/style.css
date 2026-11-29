@@ -190,30 +190,31 @@
 .app .tree-close-btn{display:none;font-size:15px;line-height:1}
 .app .tree-summary{display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;color:var(--faint);font-size:9px}
 .app .tree-summary b{font:10px var(--mono);color:var(--cinnabar)}
-.app .device-tree,.app .tree-search-results{display:flex;flex-direction:column;gap:4px;padding-bottom:8px}
-.app .tree-search-results .tree-device{padding-left:0}
-.app .search-result-title{padding:2px 0 4px;color:var(--faint);font-size:10px}
-.app .tree-group,.app .tree-room,.app .tree-device-main{width:100%;min-width:0;text-align:left;border:1px solid var(--line2);background:var(--white);border-radius:8px;color:var(--soft);transition:.16s}
-.app .tree-group,.app .tree-room{display:flex;align-items:center;gap:7px;padding:8px 9px;font-size:11px;min-width:0}
-.app .tree-group:hover,.app .tree-room:hover,.app .tree-device-main:hover{border-color:var(--cinnabar-l);color:var(--ink)}
-.app .tree-room{padding-left:15px;background:var(--paper)}
-.app .tree-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app .tree-caret{width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--faint);transition:transform .16s}
-.app [aria-expanded="true"]>.tree-caret{transform:rotate(90deg)}
-.app .tree-count{flex:0 0 auto;margin-left:auto;font:9px var(--mono);color:var(--faint)}
-.app .tree-children,.app .tree-room-children{display:flex;flex-direction:column;gap:3px;margin-top:3px;min-width:0}
-.app .tree-device{display:flex;align-items:center;gap:4px;padding-left:10px;min-width:0}
-.app .tree-device-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding:8px 7px;font-size:10.5px}
-.app .tree-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--cinnabar-l)}
+.app .device-tree,.app .tree-search-results{display:flex;flex-direction:column;gap:1px;padding-bottom:8px;min-width:0}
+.app .tree-search-results .tree-device{padding-left:2px}
+.app .search-result-title{padding:4px 6px;color:var(--faint);font-size:10px}
+.app .tree-row,.app .tree-device{display:flex;align-items:center;gap:7px;min-height:29px;min-width:0;border-radius:6px;padding-right:6px}
+.app .tree-row--region{padding-left:2px;background:var(--paper);margin-top:3px}
+.app .tree-row--room{padding-left:17px}
+.app .tree-row--device{padding-left:34px}
+.app .tree-toggle{flex:0 0 17px;width:17px;height:17px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--soft);font:12px/15px var(--mono);text-align:center;cursor:pointer}
+.app .tree-toggle:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.app .tree-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--soft)}
+.app .tree-row--region>.tree-label{font-weight:600;color:var(--ink)}
+.app .tree-count{flex:0 0 auto;font:9px var(--mono);color:var(--faint)}
+.app .tree-device-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;padding:5px 2px;font-size:10.5px;color:var(--soft);text-align:left}
+.app .tree-device:hover,.app .tree-row--room:hover{background:var(--paper)}
+.app .tree-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--cinnabar-l)}
 .app .tree-device-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app .tree-device-code{flex:0 0 auto;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:9px var(--mono);color:var(--faint)}
-.app .tree-detail-btn{flex:0 0 42px;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:7px 6px;font-size:10px;color:var(--soft);white-space:nowrap}
+.app .tree-detail-btn{flex:0 0 38px;border:1px solid var(--line);background:var(--white);border-radius:6px;padding:5px 4px;font-size:10px;color:var(--soft);white-space:nowrap}
 .app .tree-detail-btn:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
-.app .tree-device.selected .tree-device-main{background:#FBF1EC;border-color:var(--cinnabar);color:var(--cinnabar)}
-.app .tree-device.selected .tree-dot{background:var(--cinnabar)}
-.app .tree-device.selected .tree-device-code{color:var(--cinnabar)}
+.app .tree-device.selected{background:#FBF1EC}
+.app .tree-device.selected .tree-device-main{color:var(--cinnabar)}
+.app .tree-device.selected .tree-dot,.app .tree-device.selected .tree-device-code{color:var(--cinnabar)}
 .app .tree-empty{padding:18px 10px;text-align:center;color:var(--faint);font-size:11px}
 .app .tree-footnote{margin:8px 2px 0;color:var(--faint);font-size:9px;line-height:1.6}
+.drawer-backdrop{display:none}
 .device-dialog{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:16px;padding:0;background:var(--white);color:var(--ink)}
 .device-dialog::backdrop{background:rgba(29,29,31,.42)}
 .dialog-head{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid var(--line2)}
@@ -240,7 +241,10 @@
 @media(max-width:1180px){
   .app .workspace{grid-template-columns:196px minmax(0,1fr)}
   .app .inspector{display:none}
-  body.device-list-open .app .inspector{display:block;position:fixed;top:64px;right:0;bottom:0;width:min(420px,94vw);z-index:80;box-shadow:-16px 0 40px rgba(29,29,31,.16)}
+  body.device-list-open .app .inspector{display:block;position:fixed;left:0;right:0;top:auto;bottom:0;width:100%;height:min(56vh,520px);z-index:80;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -16px 40px rgba(29,29,31,.18);padding:10px 16px 18px}
+  body.device-list-open .app .inspector::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+  body.device-list-open .app .inspector-head{display:none}
+  body.device-list-open .drawer-backdrop{display:block;position:fixed;inset:0;background:rgba(29,29,31,.28);z-index:70}
   body.device-list-open .app .tree-close-btn{display:inline-flex}
   .app .bottom-strip{grid-template-columns:repeat(3,1fr)}
   .app .metric-note{display:none}
@@ -260,7 +264,7 @@
   .app .bottom-strip{grid-template-columns:1fr 1fr}.app .metric:nth-child(2){border-right:none}
   .app .scene-caption{max-width:72%}
   .app .legend span,.app .footer-note{font-size:9px}
-  body.device-list-open .app .inspector{top:56px;width:100vw}
+  body.device-list-open .app .inspector{height:58vh}
   .dialog-stats{grid-template-columns:1fr 1fr}
   .dialog-actions{flex-wrap:wrap}
 }

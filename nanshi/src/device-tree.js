@@ -31,16 +31,26 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
     grouped.get(region).get(room).push({ device, index });
   });
 
-  const refs = { regions: new Map(), rooms: new Map(), devices: new Map() };
+  const refs = { regions: new Map(), rooms: new Map(), devices: [] };
   const expandedRegions = new Set();
   const expandedRooms = new Set();
   let query = "";
   let selectedIndex = -1;
 
+  function makeToggle(kind, key, label, expanded) {
+    const button = element("button", "tree-toggle", expanded ? "−" : "+");
+    button.type = "button";
+    button.dataset.treeToggle = kind;
+    button.dataset.key = key;
+    button.setAttribute("aria-expanded", String(expanded));
+    button.setAttribute("aria-label", `${expanded ? "收起" : "展开"}${label}`);
+    return button;
+  }
+
   function makeDeviceRow(ref) {
     const { device, index } = ref;
     const name = device.info.title || "智能设备";
-    const row = element("div", "tree-device");
+    const row = element("div", "tree-row tree-row--device tree-device");
     row.dataset.index = String(index);
     row.dataset.pointId = device.pointId;
     const main = element("button", "tree-device-main");
@@ -64,55 +74,46 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
 
   const regionKeys = [...grouped.keys()].sort((a, b) => regionOrder(a) - regionOrder(b) || collator.compare(a, b));
   regionKeys.forEach(region => {
-    const regionRef = { button: null, children: null, count: null, total: 0, rooms: [] };
-    const button = element("button", "tree-group");
-    button.type = "button";
-    button.dataset.treeToggle = "region";
-    button.dataset.key = region;
-    button.setAttribute("aria-expanded", "false");
-    button.append(element("span", "tree-caret"), element("span", "tree-label", region));
-    regionRef.count = element("span", "tree-count", "0");
-    button.append(regionRef.count);
-    const children = element("div", "tree-children");
-    children.dataset.region = region;
-    refs.regions.set(region, regionRef);
-    regionRef.button = button;
-    regionRef.children = children;
-
     const rooms = [...grouped.get(region).keys()].sort(collator.compare);
+    const total = rooms.reduce((sum, room) => sum + grouped.get(region).get(room).length, 0);
+
+    const regionRow = element("div", "tree-row tree-row--region");
+    regionRow.dataset.key = region;
+    const regionToggle = makeToggle("region", region, region, false);
+    regionRow.append(regionToggle, element("span", "tree-label", region), element("span", "tree-count", String(total)));
+    mount.append(regionRow);
+
+    const regionRef = { row: regionRow, toggle: regionToggle, label: region, total, rooms: [] };
+    refs.regions.set(region, regionRef);
+
     rooms.forEach(room => {
       const key = roomKey(region, room);
       const items = grouped.get(region).get(room).slice().sort((a, b) => collator.compare(a.device.pointId, b.device.pointId));
-      const roomRef = { key, button: null, children: null, count: null, items, total: items.length };
-      const roomButton = element("button", "tree-room");
-      roomButton.type = "button";
-      roomButton.dataset.treeToggle = "room";
-      roomButton.dataset.key = key;
-      roomButton.setAttribute("aria-expanded", "false");
-      roomButton.append(element("span", "tree-caret"), element("span", "tree-label", room));
-      roomRef.count = element("span", "tree-count", String(items.length));
-      roomButton.append(roomRef.count);
-      const roomChildren = element("div", "tree-room-children");
-      roomChildren.dataset.room = key;
-      roomRef.button = roomButton;
-      roomRef.children = roomChildren;
+
+      const roomRow = element("div", "tree-row tree-row--room");
+      roomRow.dataset.key = key;
+      roomRow.dataset.region = region;
+      const roomToggle = makeToggle("room", key, room, false);
+      roomRow.append(roomToggle, element("span", "tree-label", room), element("span", "tree-count", String(items.length)));
+      mount.append(roomRow);
+
+      const roomRef = { key, region, label: room, row: roomRow, toggle: roomToggle, items, total: items.length };
       refs.rooms.set(key, roomRef);
       regionRef.rooms.push(roomRef);
-      regionRef.total += items.length;
 
       items.forEach(({ device, index }) => {
         const row = makeDeviceRow({ device, index });
-        roomChildren.append(row);
-        refs.devices.set(index, { index, row, device, searchText: norm(`${device.pointId} ${device.info.title} ${device.location} ${device.areaPath.join(" ")} ${CODE_ALIASES[device.code] || ""}`) });
+        row.dataset.region = region;
+        row.dataset.room = key;
+        mount.append(row);
+        refs.devices[index] = {
+          index, row, device, region, room: key,
+          searchText: norm(`${device.pointId} ${device.info.title} ${device.location} ${device.areaPath.join(" ")} ${CODE_ALIASES[device.code] || ""}`),
+        };
       });
-
-      roomButton.append(roomChildren);
-      children.append(roomButton);
     });
-    regionRef.count.textContent = String(regionRef.total);
-    button.append(children);
-    mount.append(button);
   });
+
   const searchResults = element("div", "tree-search-results");
   searchResults.hidden = true;
   mount.after(searchResults, empty);
@@ -125,7 +126,7 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
 
   function renderSearchResults(q) {
     searchResults.replaceChildren();
-    const matched = [...refs.devices.values()].filter(ref => ref.searchText.includes(q));
+    const matched = refs.devices.filter(ref => ref && ref.searchText.includes(q));
     if (!matched.length) return;
     searchResults.append(element("div", "search-result-title", `搜索结果 · ${matched.length} 件`));
     matched.forEach(ref => {
@@ -134,6 +135,13 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
       searchResults.append(row);
     });
     syncSelectedRows();
+  }
+
+  function setToggleState(button, label, expanded) {
+    if (!button) return;
+    button.textContent = expanded ? "−" : "+";
+    button.setAttribute("aria-expanded", String(expanded));
+    button.setAttribute("aria-label", `${expanded ? "收起" : "展开"}${label}`);
   }
 
   function applyFilter() {
@@ -148,27 +156,22 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
     mount.hidden = false;
     searchResults.hidden = true;
     searchResults.replaceChildren();
+
     let anyResults = false;
     refs.regions.forEach((regionRef, region) => {
-      let regionVisible = 0;
+      const regionOpen = expandedRegions.has(region);
+      regionRef.row.hidden = false;
+      setToggleState(regionRef.toggle, regionRef.label, regionOpen);
+      anyResults = true;
       regionRef.rooms.forEach(roomRef => {
-        let roomVisible = 0;
+        const roomOpen = regionOpen && expandedRooms.has(roomRef.key);
+        roomRef.row.hidden = !regionOpen;
+        setToggleState(roomRef.toggle, roomRef.label, roomOpen);
         roomRef.items.forEach(({ index }) => {
-          const ref = refs.devices.get(index);
-          ref.row.hidden = false;
-          roomVisible += 1;
+          const ref = refs.devices[index];
+          if (ref) ref.row.hidden = !roomOpen;
         });
-        roomRef.count.textContent = String(roomRef.total);
-        roomRef.button.hidden = roomVisible === 0;
-        roomRef.children.hidden = !expandedRooms.has(roomRef.key);
-        roomRef.button.setAttribute("aria-expanded", String(expandedRooms.has(roomRef.key)));
-        regionVisible += roomVisible;
       });
-      regionRef.count.textContent = String(regionRef.total);
-      regionRef.button.hidden = regionVisible === 0;
-      regionRef.children.hidden = !expandedRegions.has(region);
-      regionRef.button.setAttribute("aria-expanded", String(expandedRegions.has(region)));
-      if (regionVisible > 0) anyResults = true;
     });
     empty.hidden = anyResults;
   }
@@ -187,13 +190,14 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
     selectedIndex = index;
     if (scroll && index >= 0) revealDevice(index);
     syncSelectedRows();
-    const ref = refs.devices.get(index);
+    const ref = refs.devices[index];
     if (scroll && ref) ref.row.scrollIntoView({ block: "nearest" });
   }
 
   function collapseAll() {
     expandedRegions.clear();
     expandedRooms.clear();
+    applyFilter();
   }
 
   function setActiveView(view) {

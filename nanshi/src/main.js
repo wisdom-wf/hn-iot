@@ -6,7 +6,7 @@ import { wing3Beds, wing3Bathroom, caveBeds, caveBathroom } from './room-layout.
 import { canWalk, navigationRegion, walkSpawn } from './navigation.js';
 import scenarios from './scenarios.js';
 import { routeProgress, stageAtElapsed } from './scenario-engine.js';
-import { createDeviceTree } from './device-tree.js?v=20261129v';
+import { createDeviceTree } from './device-tree.js?v=20261129w';
 
 const sceneBootStartedAt = performance.now();
 const root = document.querySelector('#three-root');
@@ -1637,6 +1637,7 @@ function openDeviceList() {
 document.querySelectorAll('.inspector-tab').forEach(button => button.addEventListener('click', () => setInspectorTab(button.dataset.inspectorTab)));
 document.querySelector('#device-list-toggle')?.addEventListener('click', openDeviceList);
 document.querySelector('#device-list-close')?.addEventListener('click', () => document.body.classList.remove('device-list-open'));
+document.querySelector('#drawer-backdrop')?.addEventListener('click', () => document.body.classList.remove('device-list-open'));
 
 deviceTree = createDeviceTree({
   mount: document.querySelector('#device-tree'),

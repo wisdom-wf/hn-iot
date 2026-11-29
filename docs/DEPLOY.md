@@ -179,6 +179,13 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://wisdomdance.cn/iot/assets/vend
   - 验证：本地与线上窑洞视角截图均显示门落地、横梁齐平、菱形装饰板与拱窗分格正常；295 件设备未受影响；浏览器控制台零 error。
   - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-200213.tgz`；更新 `nanshi/index.html`、`src/main.js`；本地/线上 SHA-256 一致（`dde346bf…`/`f5792dea…`）；样式与脚本均 `?v=20261129v`。首页/主站/jxy/ycsl/kalakala 均 200。
 
+- **2026-11-29 20:44 设备清单树单列化 + 移动端底部抽屉上线**（用户反馈“父节点占用大量空白、移动端树把中央显示区全部覆盖，父节点要改成 +/− 开关单列排列”）：
+  - 根因：旧实现把整个子树 `div` 塞进父节点 `<button>`（`button.append(children)`），父按钮包住所有后代形成巨大空白框，且存在 button 嵌套 button 的非法结构；移动端检查器为 `min(420px,94vw)` / `100vw` 全屏侧栏，盖住整个场景。
+  - 重构：`src/device-tree.js` 改为扁平行列表，7 区域 + 37 房间 + 295 设备共 339 个同级行，靠 `--depth` 缩进区分层级；父节点用 `+`/`−` 开关，`aria-expanded` 同步；button 嵌套数归零。搜索结果仍为独立扁平列表。
+  - 移动端：设备清单改为底部抽屉（桌面右侧检查器不变），高度 `58vh`、顶部圆角、拖拽把手、半透明遮罩；点遮罩或 × 收起，上方约 354px（42vh）保留 3D 场景可见。
+  - 验证：展开/收起、搜索“墙面呼叫”8 条、定位与详情弹窗均正常；桌面/线上无横向溢出；390px 抽屉 `top=354 / height=490 / backdrop=block`，线上控制台零 error。
+  - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-204427.tgz`；更新 `nanshi/index.html`、`style.css`、`src/main.js`、`src/device-tree.js`；四个文件本地/线上 SHA-256 一致（`b9588de0…`/`a6c0823d…`/`df9a844a…`/`cd4ac2cd…`）；均 `?v=20261129w`。首页/主站/jxy/ycsl/kalakala 均 200。
+
 ## 待办 / 已知边界
 - 顶部"联系咨询"已接入真实电话：**19891412142（源头厂家销售）**，点击弹出联系卡片，支持一键拨打（`tel:`）与复制号码；主页导航/CTA/页脚、详情页导航/页脚均已接入。
 - 咨询留言目前存浏览器 localStorage（演示），**正式接收留言需接后端接口或表单服务**。
