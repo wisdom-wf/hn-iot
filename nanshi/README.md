@@ -25,6 +25,7 @@ window.__nanshiScene.getDeviceAreaPaths()    // 函数，返回 295 件设备的
 window.__nanshiScene.getSelectedDeviceIndex() // 函数，返回当前选中设备下标
 window.__nanshiScene.focusDeviceByPointId('A03-C03') // 函数，按点位编号定位，供自动化测试用
 window.__nanshiScene.getSelectionMarker() // 函数，返回选中图钉的可见性、位置与缩放
+window.__nanshiScene.renderOnce() // 函数，手动渲染一帧，便于无头浏览器截图核对
 ```
 
 > 旧交接文档曾把 `countMismatches`/`seatingAudit` 写成可调用形式，照抄会得到 `TypeError`。本模块以属性形式暴露，按上面写法读取。
@@ -39,6 +40,7 @@ window.__nanshiScene.getSelectionMarker() // 函数，返回选中图钉的可�
 - 设备清单：区域→房间→设备三层树；点设备行平滑定位并显示图钉，点“详情”打开与场景演示同口径的弹窗；支持搜索与场景点击反向同步；移动端用抽屉承载。
 - 设备清单布局：搜索结果显示为独立扁平列表，不再强制展开整棵树；窄抽屉下单行截断、按钮固定宽度、面板禁止横向溢出。`style.css` 与脚本均带 `?v=` 版本号，避免 7 天强缓存造成样式错位。
 - 选中标记与信息层级：选中设备改用地图图钉 sprite，自动隐藏该设备原红点/光晕、取消选中再恢复，避免图钉与红圈叠加；设备名称优先显示，点位编号与型号编码降级为小号灰字/内部标签，详情弹窗与空间信息卡同步调整。
+- 窑洞门窗：按用户提供的正面照片重做拱券门窗比例；入户门从窑洞地板落地到横梁（约 1.73m），左侧保留窄玻璃，右侧改为落地实体菱形装饰板；拱窗分格与分块石拱券同步调整，外缘收窄避让檐口。
 
 ## 待优化（后续）
 

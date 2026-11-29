@@ -6,7 +6,7 @@ import { wing3Beds, wing3Bathroom, caveBeds, caveBathroom } from './room-layout.
 import { canWalk, navigationRegion, walkSpawn } from './navigation.js';
 import scenarios from './scenarios.js';
 import { routeProgress, stageAtElapsed } from './scenario-engine.js';
-import { createDeviceTree } from './device-tree.js?v=20261129t';
+import { createDeviceTree } from './device-tree.js?v=20261129v';
 
 const sceneBootStartedAt = performance.now();
 const root = document.querySelector('#three-root');
@@ -484,25 +484,42 @@ function trimWindow(parent, x, y, z, width, height, facing = 'z') {
 }
 function archFacade(parent, width, depth) {
   const g = new THREE.Group(); g.name = 'photo-matched-stone-arch-facade'; parent.add(g);
-  const frontZ = depth / 2 - 0.16, r = Math.min(1.19, width * 0.34), spring = 1.96, sill = 0.94, height = 3.30;
+  const frontZ = depth / 2 - 0.16;
+  const r = Math.min(1.19, width * 0.34);
+  const floorY = 0.29;                 // 窑洞地板顶面：入户门从这里落地
+  const spring = 2.02;                 // 横梁/门头高度，拱窗起拱线
+  const height = 3.30;
+  const lowerH = spring - floorY;      // 实际入户门高度约 1.73m
+  const doorW = r * 0.72;
+  const sideGlassW = 0.18;
+  const doorLeft = -r + 0.05;
+  const leafW = doorW - sideGlassW - 0.05;
+  const leafX = doorLeft + sideGlassW + 0.04 + leafW / 2;
+  const panelLeft = doorLeft + doorW + 0.05;
+  const panelRight = r - 0.03;
+  const panelW = Math.max(0.5, panelRight - panelLeft);
+  const panelX = (panelLeft + panelRight) / 2;
+
   const wall = new THREE.Shape();
   wall.moveTo(-width / 2, 0); wall.lineTo(width / 2, 0); wall.lineTo(width / 2, height);
   wall.lineTo(-width / 2, height); wall.closePath();
   const opening = new THREE.Path();
-  opening.moveTo(-r, sill); opening.lineTo(-r, spring);
+  opening.moveTo(-r, floorY); opening.lineTo(-r, spring);
   opening.absarc(0, spring, r, Math.PI, 0, true);
-  opening.lineTo(r, sill); opening.closePath();
+  opening.lineTo(r, floorY); opening.closePath();
   wall.holes.push(opening);
   const stone = new THREE.Mesh(new THREE.ExtrudeGeometry(wall, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.014, bevelSegments: 1 }), MAT.caveStone);
   stone.name = 'thick-cut-stone-facade'; stone.position.z = frontZ - 0.15;
   stone.castShadow = true; stone.receiveShadow = true; g.add(stone);
-  // Recessed dark aluminium glazing, with a visible masonry reveal and arch ring.
+
+  // 拱券以上的深灰玻璃：从起拱线开始，不再延伸到门洞下半部。
   const glassShape = new THREE.Shape();
-  glassShape.moveTo(-r + 0.045, sill + 0.04); glassShape.lineTo(-r + 0.045, spring);
+  glassShape.moveTo(-r + 0.045, spring);
   glassShape.absarc(0, spring, r - 0.045, Math.PI, 0, true);
-  glassShape.lineTo(r - 0.045, sill + 0.04); glassShape.closePath();
+  glassShape.lineTo(r - 0.045, spring); glassShape.closePath();
   const glass = new THREE.Mesh(new THREE.ShapeGeometry(glassShape), MAT.caveGlass);
   glass.position.z = frontZ + 0.045; glass.receiveShadow = true; g.add(glass);
+
   const archPoints = [];
   for (let i = 0; i <= 24; i++) {
     const a = Math.PI - i * Math.PI / 24;
@@ -510,17 +527,37 @@ function archFacade(parent, width, depth) {
   }
   const frame = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPoints), 48, 0.052, 8, false), MAT.steel);
   frame.name = 'arched-aluminium-frame'; g.add(frame);
-  for (const x of [-r, 0, r]) rod(g, 'glazing-mullion', [x, sill, frontZ + 0.20], [x, x === 0 ? spring + r : spring, frontZ + 0.20], 0.043, 'steel');
-  for (const y of [1.52, 2.0]) box(g, 'window-transom', 0, y, frontZ + 0.20, r * 1.93, 0.048, 0.055, 'steel');
-  // 拱窗门扇坐在窗台 sill 上，避免穿到石墙里
-  box(g, 'dark-door-leaf', -r * 0.49, sill + 1.74 / 2, frontZ + 0.23, r * 0.92, 1.74, 0.045, 'steel');
-  box(g, 'door-inset-glass', -r * 0.49, sill + 0.04 + 1.42 / 2, frontZ + 0.26, r * 0.76, 1.42, 0.019, 'caveGlass');
-  sphere(g, 'door-handle', -0.11, sill + 0.62, frontZ + 0.30, 0.035, 0.035, 0.035, 'gold');
-  // Separate voussoir blocks and fine dark seams carry the recognizable cave entrance.
+  for (const y of [spring, spring + 0.62]) box(g, 'window-transom', 0, y, frontZ + 0.20, r * 1.93, 0.05, 0.055, 'steel');
+  for (const x of [0, -r * 0.46, r * 0.46]) {
+    const yTop = spring + Math.sqrt(Math.max(0, r * r - x * x)) - 0.05;
+    rod(g, 'glazing-mullion', [x, spring, frontZ + 0.20], [x, yTop, frontZ + 0.20], 0.038, 'steel');
+  }
+
+  // 入户门落地：左侧窄玻璃 + 深灰门扇，门头与横梁齐平。
+  box(g, 'entrance-door-frame', doorLeft + doorW / 2, floorY + lowerH / 2, frontZ + 0.22, doorW + 0.07, lowerH + 0.06, 0.07, 'steel');
+  box(g, 'entrance-side-glass', doorLeft + sideGlassW / 2, floorY + lowerH / 2, frontZ + 0.26, sideGlassW - 0.03, lowerH - 0.12, 0.022, 'caveGlass');
+  box(g, 'dark-door-leaf', leafX, floorY + lowerH / 2, frontZ + 0.27, leafW, lowerH - 0.06, 0.05, 'steel');
+  box(g, 'door-inset-glass', leafX, floorY + lowerH * 0.60, frontZ + 0.30, leafW * 0.68, lowerH * 0.52, 0.018, 'caveGlass');
+  sphere(g, 'door-handle', leafX + leafW * 0.34, floorY + lowerH * 0.46, frontZ + 0.33, 0.032, 0.032, 0.032, 'gold');
+
+  // 右侧实体装饰板：底部落地，顶部与横梁齐平，三枚交叠菱形。
+  box(g, 'arch-lower-panel', panelX, floorY + lowerH / 2, frontZ + 0.24, panelW, lowerH, 0.09, 'ivory');
+  for (const x of [panelLeft, panelRight]) rod(g, 'lower-panel-frame', [x, floorY, frontZ + 0.30], [x, spring, frontZ + 0.30], 0.024, 'steel');
+  for (const y of [floorY, spring]) rod(g, 'lower-panel-frame', [panelLeft, y, frontZ + 0.30], [panelRight, y, frontZ + 0.30], 0.024, 'steel');
+  const motifY = floorY + lowerH * 0.50;
+  for (const ox of [-0.30, 0, 0.30]) {
+    const cx = panelX + ox, hw = 0.36, hh = 0.23, z = frontZ + 0.30;
+    rod(g, 'diamond-motif', [cx - hw, motifY, z], [cx, motifY + hh, z], 0.012, 'grout');
+    rod(g, 'diamond-motif', [cx, motifY + hh, z], [cx + hw, motifY, z], 0.012, 'grout');
+    rod(g, 'diamond-motif', [cx + hw, motifY, z], [cx, motifY - hh, z], 0.012, 'grout');
+    rod(g, 'diamond-motif', [cx, motifY - hh, z], [cx - hw, motifY, z], 0.012, 'grout');
+  }
+
+  // 分块石拱券，外缘收窄避免顶到檐口。
   for (let i = 0; i < 11; i++) {
     const a0 = Math.PI - i * Math.PI / 11, a1 = Math.PI - (i + 1) * Math.PI / 11;
     const block = new THREE.Shape();
-    for (const [index, radius] of [[0, r + 0.055], [1, r + 0.055], [1, r + 0.255], [0, r + 0.255]]) {
+    for (const [index, radius] of [[0, r + 0.055], [1, r + 0.055], [1, r + 0.20], [0, r + 0.20]]) {
       const a = index ? a1 : a0;
       const x = Math.cos(a) * radius, y = spring + Math.sin(a) * radius;
       if (index === 0 && radius === r + 0.055) block.moveTo(x, y); else block.lineTo(x, y);
@@ -528,18 +565,6 @@ function archFacade(parent, width, depth) {
     block.closePath();
     const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(block, { depth: 0.065, bevelEnabled: false }), i % 2 ? MAT.stone : MAT.caveStone);
     mesh.position.z = frontZ + 0.18; mesh.castShadow = true; g.add(mesh);
-  }
-  // The photograph has a solid lower panel with a fine crossed-diamond motif.
-  box(g, 'arch-lower-sill', 0, sill, frontZ + 0.18, 2 * r + 0.2, 0.09, 0.10, 'stone');
-  for (const s of [-1, 1]) {
-    const cx = s * Math.min(width * 0.29, 1.49);
-    for (const size of [0.31, 0.52]) {
-      const y = 0.43;
-      rod(g, 'diamond-motif', [cx - size, y, frontZ + 0.21], [cx, y + size * 0.52, frontZ + 0.21], 0.013, 'grout');
-      rod(g, 'diamond-motif', [cx, y + size * 0.52, frontZ + 0.21], [cx + size, y, frontZ + 0.21], 0.013, 'grout');
-      rod(g, 'diamond-motif', [cx + size, y, frontZ + 0.21], [cx, y - size * 0.52, frontZ + 0.21], 0.013, 'grout');
-      rod(g, 'diamond-motif', [cx, y - size * 0.52, frontZ + 0.21], [cx - size, y, frontZ + 0.21], 0.013, 'grout');
-    }
   }
   box(g, 'raised-stone-plinth', 0, 0.16, frontZ + 0.28, width, 0.29, 0.48, 'stone');
   return g;
@@ -1922,6 +1947,6 @@ function getDeviceScreenPositions() {
     };
   });
 }
-window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getDeviceAreaPaths: () => deviceInstances.map(d => ({ pointId: d.pointId, areaPath: d.areaPath })), getSelectedDeviceIndex: () => selectedDeviceIndex, getTreeState: () => ({ hasTree: Boolean(deviceTree), selected: deviceTree?.getSelected?.() ?? -1 }), focusDeviceByPointId: pointId => { const i = deviceInstances.findIndex(d => d.pointId === pointId); if (i >= 0) focusDevice(deviceInstances[i], i); return i >= 0; }, getSelectionMarker: () => ({ name: selectionPin.name, visible: selectionPin.visible, position: selectionPin.position.toArray(), scale: selectionPin.scale.toArray() }), getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
+window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getDeviceAreaPaths: () => deviceInstances.map(d => ({ pointId: d.pointId, areaPath: d.areaPath })), getSelectedDeviceIndex: () => selectedDeviceIndex, getTreeState: () => ({ hasTree: Boolean(deviceTree), selected: deviceTree?.getSelected?.() ?? -1 }), focusDeviceByPointId: pointId => { const i = deviceInstances.findIndex(d => d.pointId === pointId); if (i >= 0) focusDevice(deviceInstances[i], i); return i >= 0; }, getSelectionMarker: () => ({ name: selectionPin.name, visible: selectionPin.visible, position: selectionPin.position.toArray(), scale: selectionPin.scale.toArray() }), getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), renderOnce: () => renderer.render(scene, camera) });
 document.querySelector('#loading').classList.add('done');
 setTimeout(() => document.querySelector('#loading')?.remove(), 600);
