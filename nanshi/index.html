@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261129y">
+<link rel="stylesheet" href="./style.css?v=20261129z">
 <script type="importmap">
 {
   "imports": {
@@ -123,7 +123,7 @@
       <div class="side-bottom"><div class="status-card"><span class="status-icon">✳</span><div><b>布局已确认</b><small>房号为方案编号</small></div><span class="status-led"></span></div><p>入口与外围间距为示意；大厅纵深、房间门牌与设施点位仍需现场测绘和签认。</p></div>
     </aside>
     <section class="stage-wrap">
-      <div class="stage-head"><div><div class="breadcrumb">项目空间 <span>/</span> 三维漫游 <span>/</span> <b id="view-title">院区总览</b></div><h1 id="scene-heading">在空间里，预演更好的照护</h1></div><div class="head-actions"><button class="ghost-btn" id="device-list-toggle"><span>⌁</span> 设备清单</button><button class="ghost-btn" id="roof-btn"><span>◫</span> 隐藏屋顶</button><button class="ghost-btn" id="walk-btn"><span>⌖</span> 第一人称漫游</button><button class="icon-btn" id="reset-btn" title="重置视角">↺</button></div></div>
+      <div class="stage-head"><div><div class="breadcrumb">项目空间 <span>/</span> 三维漫游 <span>/</span> <b id="view-title">院区总览</b></div><h1 id="scene-heading">在空间里，预演更好的照护</h1></div><div class="head-actions"><button class="ghost-btn" id="device-list-toggle"><span>⌁</span> 设备清单</button><button class="ghost-btn" id="roof-btn"><span>◫</span> 隐藏屋顶</button><button class="ghost-btn" id="walk-btn"><span>⌖</span> 第一人称漫游</button><a class="ghost-btn" href="../院区数字孪生项目文档.html" target="_blank" rel="noopener"><span>▤</span> 项目文档</a><button class="icon-btn" id="reset-btn" title="重置视角">↺</button></div></div>
       <div class="mobile-tabs"><button class="mobile-tab active" data-view="campus">院区总览</button><button class="mobile-tab" data-view="entrance">入口门楼</button><button class="mobile-tab" data-view="cave">窑洞立面</button><button class="mobile-tab" data-view="hall">中央大厅</button><button class="mobile-tab" data-view="care">照护康复</button><button class="mobile-tab" data-view="network">智能点位</button><button class="mobile-tab" data-view="nursing">护理站</button><button class="mobile-tab" data-view="sample">样板房</button><button class="mobile-tab" data-view="triple">三人间</button><button class="mobile-tab" data-view="hub">网络中枢</button></div>
       <div class="viewport" id="viewport"><div class="viewport-grid"></div><div class="viewport-topline"><span class="scene-tag"><i></i> INTERACTIVE SCENE</span><span class="scale-tag">N · 示意比例</span></div><div id="three-root"></div>
         <div class="compass"><span>N</span><div class="compass-needle"></div><small>北</small></div>
@@ -195,6 +195,6 @@
     document.getElementById('guideClose')?.addEventListener('click',close);
   })();
 </script>
-<script type="module" src="./src/main.js?v=20261129y"></script>
+<script type="module" src="./src/main.js?v=20261129z"></script>
 </body>
 </html>

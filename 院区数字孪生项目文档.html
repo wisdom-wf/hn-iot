@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>院区数字孪生项目文档 · 红泥物联</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --ink2:#3d3d40; --mut:#7a7a80; --line:#e8e3dc;
+    --paper:#faf8f5; --card:#ffffff; --brand:#C4452F; --brand-d:#A83825;
+    --brand-l:#FBF1EC; --green:#2E8B79; --green-l:#EAF4F1;
+    --amber:#B98433; --amber-l:#FBF3E4; --blue:#4A6B96; --blue-l:#EDF2F8;
+    --shadow:0 1px 3px rgba(29,29,31,.05),0 10px 30px rgba(29,29,31,.05);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --serif:"Songti SC","Noto Serif SC","STSong",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;font-size:15px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px 90px}
+
+  header.hero{background:linear-gradient(120deg,#7E2B1E 0%,#C4452F 55%,#D4684A 100%);color:#fff;padding:52px 0 44px;border-bottom:5px solid var(--amber)}
+  header.hero .wrap{padding-bottom:0}
+  .kicker{font:600 11px var(--mono);letter-spacing:.22em;opacity:.82;text-transform:uppercase}
+  h1{font-family:var(--serif);font-size:34px;margin:12px 0 10px;letter-spacing:1px;font-weight:700}
+  .sub{font-size:15px;opacity:.9;max-width:760px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:24px;font-size:13px;opacity:.92}
+  .meta b{font-weight:600}
+  .hero-badges{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+  .hero-badges span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:3px 12px;font-size:12px}
+
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:26px 0 30px;box-shadow:var(--shadow)}
+  nav.toc b{font-size:12px;color:var(--mut);letter-spacing:.1em;margin-right:10px}
+  nav.toc a{display:inline-block;margin:4px 14px 4px 0;color:var(--ink2);text-decoration:none;font-size:13px}
+  nav.toc a:hover{color:var(--brand)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:27px 30px;margin-bottom:22px;box-shadow:var(--shadow)}
+  h2{font-family:var(--serif);font-size:21px;margin-bottom:18px;padding-left:13px;border-left:4px solid var(--brand);line-height:1.3}
+  h3{font-size:16px;margin:24px 0 11px;color:var(--ink)}
+  h3:first-of-type{margin-top:4px}
+  p{margin-bottom:11px;color:var(--ink2)}
+  .lead{font-size:15.5px;color:var(--ink)}
+  strong{color:var(--ink)}
+  .muted{color:var(--mut);font-size:13px}
+
+  table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#faf7f3;color:var(--ink);font-weight:600;font-size:12.5px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td code,p code,li code{font:12px var(--mono);background:#f4f1ec;border-radius:4px;padding:1px 6px;color:var(--brand-d)}
+
+  .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .t-ok{background:var(--green-l);color:var(--green)}
+  .t-warn{background:var(--amber-l);color:var(--amber)}
+  .t-info{background:var(--blue-l);color:var(--blue)}
+  .t-red{background:var(--brand-l);color:var(--brand)}
+
+  ul.clean{list-style:none;padding-left:0}
+  ul.clean li{position:relative;padding:7px 0 7px 22px;border-bottom:1px dashed var(--line);color:var(--ink2)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li:before{content:"";position:absolute;left:3px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--brand)}
+  ul.clean.green li:before{background:var(--green)}
+  ul.clean.amber li:before{background:var(--amber)}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px 18px;text-align:center}
+  .stat .num{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--brand);line-height:1.1}
+  .stat .lbl{font-size:12.5px;color:var(--mut);margin-top:5px}
+
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+  .flow .node{background:var(--brand-l);border:1px solid #EBD2C6;color:var(--brand-d);border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600}
+  .flow .arw{color:var(--mut);font-size:15px}
+
+  .timeline{list-style:none;padding-left:0;margin-top:6px}
+  .timeline li{position:relative;padding:0 0 16px 18px;border-left:2px solid var(--line);margin-left:6px}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+  .timeline li:before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--brand)}
+  .timeline .date{font:600 12px var(--mono);color:var(--brand-d)}
+  .timeline .ttl{font-weight:600;color:var(--ink);margin:1px 0 2px}
+  .timeline .desc{font-size:13px;color:var(--ink2)}
+
+  .note{background:var(--amber-l);border:1px solid #EEDDBB;border-left:4px solid var(--amber);border-radius:9px;padding:14px 17px;margin:14px 0;font-size:13.5px;color:#6B5227}
+  .ok-note{background:var(--green-l);border:1px solid #CFE3DB;border-left:4px solid var(--green);border-radius:9px;padding:14px 17px;margin:14px 0;font-size:13.5px;color:#255B4C}
+  .pill{display:inline-block;background:#f4f1ec;color:var(--ink2);border-radius:6px;padding:1px 7px;font:12px var(--mono)}
+
+  footer{text-align:center;color:var(--mut);font-size:12.5px;padding-top:14px;border-top:1px solid var(--line)}
+
+  @media(max-width:820px){
+    .cols,.cols3{grid-template-columns:1fr}
+    h1{font-size:26px}
+    .card{padding:20px 18px}
+    table{font-size:12.5px}
+    th,td{padding:8px 9px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Project Document · Hongni IoT</div>
+    <h1>院区数字孪生项目文档</h1>
+    <p class="sub">南市街道区域养老服务中心 Three.js 数字孪生模块 · 从 Codex 交接包到官网独立模块上线的完整回顾与技术配套说明</p>
+    <div class="meta">
+      <span><b>交付主体</b>　陕西红泥数智科技有限公司</span>
+      <span><b>线上地址</b>　wisdomdance.cn/iot/nanshi/</span>
+      <span><b>文档版本</b>　v1.0 · 2026-11-29</span>
+    </div>
+    <div class="hero-badges">
+      <span>Three.js 0.170</span><span>纯静态 ESM</span><span>295 件 V1.3 设备</span><span>10 个视角</span><span>移动端适配</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <b>目录</b>
+  <a href="#s1">一、项目概述</a>
+  <a href="#s2">二、技术架构</a>
+  <a href="#s3">三、功能清单</a>
+  <a href="#s4">四、实施历程</a>
+  <a href="#s5">五、关键技术攻坚</a>
+  <a href="#s6">六、数据与口径</a>
+  <a href="#s7">七、使用与运维</a>
+  <a href="#s8">八、边界与后续</a>
+</nav>
+
+<!-- 1 -->
+<section class="card" id="s1">
+  <h2>一、项目概述</h2>
+  <p class="lead">本项目把一个独立交付的 <strong>Three.js V3 院区场景原型</strong>，接入红泥物联官网，改造为可长期维护、可对外演示的<strong>数字孪生独立模块</strong>。整个过程遵循"先跑通、再优化、边做边上线"的节奏，共经历 14 轮实质迭代，全部改动均已上线并同步到 GitHub 仓库。</p>
+
+  <h3>1.1 项目来源与目标</h3>
+  <table>
+    <tr><th style="width:120px">来源</th><td>《南市街道康养中心-Codex 交接包》，含两份建筑平面图 PDF、现场照片、V1.3 智能化方案与设备点位清单、可运行 Three.js V3 工程（Vite）。</td></tr>
+    <tr><th>原始目标</th><td>评估交接成果的可用性、易用性、专业性，判断能否作为对外演示交付物。</td></tr>
+    <tr><th>升级目标</th><td>作为红泥物联官网的一个模块部署上线； UI 风格与原官网保持一致；做到好用易用；按步骤持续优化。</td></tr>
+    <tr><th>入口形态</th><td>独立页面 + 官网首页入口卡，选定 <code>/iot/nanshi/</code> 作为独立访问路径。</td></tr>
+  </table>
+
+  <h3>1.2 交付定位</h3>
+  <div class="ok-note"><strong>可交付：</strong>院区空间布局演示、智能化方案点位可视化、告警场景模拟、第一人称漫游、按区域检索设备并跳转官网产品详情——面向领导汇报、客户沟通、方案讲解的<strong>演示级</strong>数字孪生。</div>
+  <div class="note"><strong>不可当作：</strong>施工图、竣工模型、真实平台接入或现场实测结论。所有坐标、尺寸、点位均为方案候选，标注"待复核"。</div>
+
+  <h3>1.3 关键成果数据</h3>
+  <div class="cols3">
+    <div class="stat"><div class="num">295</div><div class="lbl">V1.3 一期设备实例</div></div>
+    <div class="stat"><div class="num">10</div><div class="lbl">可切换场景视角</div></div>
+    <div class="stat"><div class="num">14</div><div class="lbl">上线迭代轮次</div></div>
+    <div class="stat"><div class="num">0</div><div class="lbl">设备数量差异</div></div>
+    <div class="stat"><div class="num">0</div><div class="lbl">浏览器控制台错误</div></div>
+    <div class="stat"><div class="num">2</div><div class="lbl">线上保留备份份数</div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="card" id="s2">
+  <h2>二、技术架构</h2>
+  <p class="lead">核心思路是<strong>版本隔离 + 静态直跑</strong>：数字孪生自带一套 Three.js，不依赖构建工具，直接用浏览器原生 ES Module 运行，与主站原有 3D 模块并行不冲突。</p>
+
+  <div class="flow">
+    <span class="node">官网首页入口卡</span><span class="arw">→</span>
+    <span class="node">nanshi/index.html</span><span class="arw">→</span>
+    <span class="node">importmap</span><span class="arw">→</span>
+    <span class="node">src/main.js 场景内核</span><span class="arw">→</span>
+    <span class="node">vendor/three 0.170</span>
+  </div>
+
+  <h3>2.1 目录结构</h3>
+  <table>
+    <tr><th style="width:150px">文件/目录</th><th>作用</th></tr>
+    <tr><td><code>index.html</code></td><td>独立页面外壳，官网风格（宣纸米/朱砂红/宋体），保留 V3 全部 DOM 契约；含首页入口、检查器、设备清单、详情弹窗、左下角信息卡。</td></tr>
+    <tr><td><code>style.css</code></td><td>官网视觉体系、检查器与标签页、设备树、移动端底部抽屉、图钉与详情按钮样式。</td></tr>
+    <tr><td><code>src/main.js</code></td><td>场景内核：建筑建模、设备点位、拾取交互、设备树联动、告警演示、漫游、相机飞行、诊断接口。</td></tr>
+    <tr><td><code>src/device-tree.js</code></td><td>区域设备树组件，唯一数据源是 <code>deviceInstances</code> 的 <code>areaPath</code>。</td></tr>
+    <tr><td><code>src/scenarios.js</code></td><td>由 <code>scenarios.json</code> 转 JS，解决原生 ESM 无法直接 import JSON 的 MIME 错误。</td></tr>
+    <tr><td><code>src/navigation.js / site-plan.js / room-layout.js</code></td><td>漫游碰撞、园区平面参数、房间局部坐标定义。</td></tr>
+    <tr><td><code>vendor/</code></td><td>内置 Three.js 0.170（min）+ OrbitControls + GLTFLoader + BufferGeometryUtils。</td></tr>
+    <tr><td><code>assets/</code></td><td>场景贴图与 CC0 授权轮椅 GLTF。</td></tr>
+  </table>
+
+  <h3>2.2 三项关键适配</h3>
+  <ul class="clean">
+    <li><strong>版本隔离：</strong>官网主站用 Three.js r160，本模块独立使用 0.170，通过独立 importmap 与 <code>vendor/</code> 隔离，互不污染。</li>
+    <li><strong>去 Vite 化：</strong>移除 <code>import './style.css'</code>；JSON 场景数据转 <code>scenarios.js</code>；GLTF 资源路径改相对路径。</li>
+    <li><strong>DOM 契约保留：</strong>重写 HTML/CSS 外壳时保留所有 V3 的 <code>id</code>、<code>data-view</code>、<code>data-layer</code>，内核逻辑无需大改。</li>
+  </ul>
+
+  <h3>2.3 缓存策略</h3>
+  <p>静态资源配置 7 天 <code>public, immutable</code> 缓存，HTML 不缓存。每次修改样式或脚本必须同步升级引用中的 <code>?v=</code> 版本号，否则浏览器命中旧文件——本项目曾因此出现"设备清单布局完全错误"，升版本号后即恢复。</p>
+</section>
+
+<!-- 3 -->
+<section class="card" id="s3">
+  <h2>三、功能清单</h2>
+  <p class="lead">场景在 V3 原有能力基础上，围绕"好用易用"补齐了设备检索、定位、详情联动与移动端体验，形成完整的演示闭环。</p>
+
+  <table>
+    <tr><th style="width:130px">模块</th><th>能力</th><th style="width:92px">状态</th></tr>
+    <tr><td>场景浏览</td><td>10 个视角（院区总览、入口门楼、窑洞立面、中央大厅、照护康复、智能点位、护理站、样板房、三人间、网络中枢），图层开关、屋顶显隐、缩放与复位。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>第一人称漫游</td><td>WASD 移动、鼠标转向、带主要墙体/门洞碰撞，Esc 退出。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>智能设备拾取</td><td>295 件设备可点击；设备优先拾取、红点重叠按屏幕距离取最近中心、透明大热区；hover 手型反馈。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>区域设备清单</td><td>区域→房间→设备三层树，扁平行 + 加减开关；搜索（名称/点位/别名）、展开收起、选中态；点设备行平滑定位并显示图钉。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>详情联动</td><td>点"详情"弹窗，字段与场景演示同口径；场景点击反向同步树选中；左下角卡片"查看详情"可跳官网对应产品页，映射不到则退回本页弹窗。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>告警演示</td><td>三种 JSON 模拟场景；三层扩散脉冲环 + 发光光柱、路线主带、护理员球体与阶段文字浮层；自动聚焦告警点。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>网络中枢与布线</td><td>3# 监控室作为总机房/运营商主干入口，建模机柜、ODF、光缆、防火墙、UPS；独立布线图层示意各区主干与支线。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>移动端</td><td>像素比降低、离屏暂停渲染；设备清单改底部抽屉（约 58vh）不遮挡场景；canvas 尺寸随容器同步。</td><td><span class="tag t-ok">已上线</span></td></tr>
+    <tr><td>引导与诊断</td><td>首次进入 3 步引导（localStorage 记忆）；<code>window.__nanshiScene</code> 暴露只读诊断快照。</td><td><span class="tag t-ok">已上线</span></td></tr>
+  </table>
+</section>
+
+<!-- 4 -->
+<section class="card" id="s4">
+  <h2>四、实施历程</h2>
+  <p class="lead">按"评估 → 集成 → 优化 → 交付"四个阶段推进，每一轮都完成本地验证、线上部署与回归测试。</p>
+
+  <h3>阶段一 · 评估与集成（11-23 至 11-28）</h3>
+  <ul class="timeline">
+    <li><div class="date">11-23</div><div class="ttl">交接包学习与本地部署</div><div class="desc">通读交接文档，跑通 V3 工程，从可用性 8.2 / 易用性 8.0 / 专业性 7.6 三个维度输出评估报告。</div></li>
+    <li><div class="date">11-28</div><div class="ttl">作为官网独立模块上线</div><div class="desc">重写 HTML/CSS 外壳对齐官网风格，保留 V3 DOM 契约；完成三项静态化适配；首页加入口卡，线上全资源 200、零 JS 错误。</div></li>
+    <li><div class="date">11-28</div><div class="ttl">易用性与性能第一轮优化</div><div class="desc">加入 3 步引导；降低像素比、离屏暂停渲染；补充 README 澄清诊断接口口径。</div></li>
+  </ul>
+
+  <h3>阶段二 · 交互与场景攻坚（11-28 至 11-29 上午）</h3>
+  <ul class="timeline">
+    <li><div class="date">11-28 10:35</div><div class="ttl">设备点击 + 告警可读性</div><div class="desc">设备图层默认开启、透明热区 + InstancedMesh 红点合批；告警改三层脉冲与发光路线。</div></li>
+    <li><div class="date">11-28 10:55</div><div class="ttl">门接地 + 网络中枢 + 布线</div><div class="desc">按地板顶面统一校正各建筑门高；新建总机房仿真与第 10 视角；新增各区布线图层。</div></li>
+    <li><div class="date">11-29 12:06</div><div class="ttl">设备点击根治 + 大厅贴墙</div><div class="desc">拆分设备优先拾取集合、按屏幕距离选最近中心、热区放大到 1.05m；大厅呼叫点贴墙、吸顶设备贴棚底。本地 207/207、移动端 40/40、线上 80/80 命中。</div></li>
+  </ul>
+
+  <h3>阶段三 · 设备清单与体验精修（11-29 下午）</h3>
+  <ul class="timeline">
+    <li><div class="date">11-29 14:02</div><div class="ttl">区域设备树清单上线</div><div class="desc">7 区域 / 37 房间 / 295 设备入树；定位、详情弹窗、场景反向同步、中文别名搜索、移动端抽屉。</div></li>
+    <li><div class="date">11-29 15:14</div><div class="ttl">清单布局缓存修复</div><div class="desc">定位为 7 天 immutable 缓存命中旧样式；升版本号、加宽面板、搜索改扁平列表。</div></li>
+    <li><div class="date">11-29 15:41</div><div class="ttl">图钉标记与名称优先</div><div class="desc">选中反馈从红圈改地图图钉并隐藏原红点；设备名称优先、编号降级为内部标签。</div></li>
+    <li><div class="date">11-29 20:02</div><div class="ttl">窑洞门窗正面比例重做</div><div class="desc">按现场正面照片重做拱券门窗两段式；入户门落地到横梁（约 1.73m），右侧落地菱形装饰板。</div></li>
+    <li><div class="date">11-29 20:44</div><div class="ttl">设备树单列化 + 底部抽屉</div><div class="desc">改扁平行 + 加减开关，消除父节点空白与非法 button 嵌套；移动端由全屏侧栏改底部抽屉。</div></li>
+  </ul>
+
+  <h3>阶段四 · 物理合理性与对外联动（11-29 晚）</h3>
+  <ul class="timeline">
+    <li><div class="date">11-29 21:01</div><div class="ttl">设备物理位置修正</div><div class="desc">门磁贴柜门/门框、拉绳贴墙、雷达贴隔断顶；纠正"窑洞门磁已贴合"的误判；部署后清理旧备份，只留最近 2 份。</div></li>
+    <li><div class="date">11-29 21:13</div><div class="ttl">左下角卡片「查看详情」</div><div class="desc">建立方案点位→官网产品库映射，可映射设备新标签打开商品详情页，其余退回本页弹窗。</div></li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section class="card" id="s5">
+  <h2>五、关键技术攻坚</h2>
+  <p class="lead">把几个最典型的问题和解法沉淀下来，供后续维护参考。</p>
+
+  <h3>5.1 设备点不中：渲染置顶 ≠ 拾取优先</h3>
+  <p>红点用 <code>depthTest:false</code> 画在最前，但射线拾取仍按场景深度排序，屋顶/楼板先命中；透明热区偏小，密集点位还会选到邻居。解法是把设备拆进独立 <code>devicePickables</code> 优先集合，红点重叠时按屏幕投影距离取最近中心，热区放大到 1.05m。透明热区用 <code>MeshBasicMaterial({visible:false})</code>——不渲染但射线仍命中。</p>
+
+  <h3>5.2 大量红点的性能</h3>
+  <p>295 个设备若各做独立标记与光晕，draw call 暴涨。改用 <code>InstancedMesh</code> 合批成 2 个 draw call，通过 <code>instanceId</code> 反查设备信息。</p>
+
+  <h3>5.3 移动端布局与画布尺寸</h3>
+  <p>窄屏下设备清单曾全屏覆盖中央显示区，改为约 58vh 的底部抽屉，上方保留场景可见；<code>renderer.setSize(w,h,false)</code> 不更新 CSS 尺寸，导致画布残留桌面尺寸，改为 <code>setSize(w,h)</code> 并补 window resize/orientationchange 兜底。</p>
+
+  <h3>5.4 无头浏览器截图停在旧画面</h3>
+  <p>后台标签页会暂停 <code>requestAnimationFrame</code>，相机补间停在半途、截图是旧帧。解法：相机飞行加 <code>setTimeout</code> 兜底；截图前调用 <code>window.__nanshiScene.renderOnce()</code> 强制渲染一帧。</p>
+
+  <h3>5.5 设备贴附关系的判定方法</h3>
+  <div class="note"><strong>经验：</strong>判断设备是否贴在门/墙/柜上，必须按建模函数反推构件局部坐标，不能凭数值表面差异下结论。窑洞门磁曾被误判为"偏离门中心"，实际门扇中心在局部 x≈-0.61、门磁 -0.66，是贴合的。双面门磁还要给对 rotationY：贴朝 -Z 的门用 π、贴朝 +X 的墙用 π/2。</div>
+
+  <h3>5.6 方案点位与官网商品的联动</h3>
+  <p>场景设备是 V1.3 方案点位（C01/I15/N05…），官网产品是 d001–d086 真实商品，两套编码。按功能语义建立映射表 <code>DEVICE_PRODUCT</code>（如 I15→d034 无线门磁、I07→d068 血压计），映射不到的网络设备退回本页弹窗，避免死链；用 <code>window.open(...,'_blank','noopener')</code> 打开商品页，不打断 3D 演示。</p>
+</section>
+
+<!-- 6 -->
+<section class="card" id="s6">
+  <h2>六、数据与口径</h2>
+
+  <h3>6.1 设备构成（V1.3 一期 295 件）</h3>
+  <table>
+    <tr><th>类别</th><th>数量</th><th>类别</th><th>数量</th></tr>
+    <tr><td>床头呼叫 C01</td><td>57</td><td>卫浴拉绳 C02</td><td>31</td></tr>
+    <tr><td>门口指示灯 C04</td><td>28</td><td>定位卡 I18</td><td>20</td></tr>
+    <tr><td>吸顶 AP N04</td><td>17</td><td>公共区跌倒雷达 I14</td><td>15</td></tr>
+    <tr><td>公共视频 V01</td><td>13</td><td>门磁 I15</td><td>11</td></tr>
+    <tr><td>水浸 I04</td><td>10</td><td>公共呼叫 C03</td><td>8</td></tr>
+    <tr><td colspan="4" class="muted">其余为睡眠监测、血压计、体脂秤、堡垒机柜、交换机、网关、光模块、手持终端等，完整逐类数量见源码 <code>expectedDeviceCounts</code>。</td></tr>
+  </table>
+  <p class="muted">房间口径：北段窑洞 13 间、东段窑洞 9 间、3# 平房 7 间（含监控室）、2# 平房 7 间；床位 57 张。数据来自 V1.3 点位清单，方案编号待运营方签认。</p>
+
+  <h3>6.2 事实边界</h3>
+  <ul class="clean amber">
+    <li>建筑尺寸取自两份平面图 PDF；大厅纵深由面积/宽度推算，标注"待测绘"。</li>
+    <li>3# 三人间卫浴侧别按用户最新指示建模，与已取得 PDF 图面存在差异，需现场签认。</li>
+    <li>设备坐标、安装面、供电、视场、无线覆盖均为方案候选，未接入真实设备或平台。</li>
+    <li>场景为程序化几何与纹理，非竣工级高仿真；人物、护理床、设备外壳待授权 GLB/PBR 替换。</li>
+  </ul>
+
+  <h3>6.3 诊断接口</h3>
+  <p><code>window.__nanshiScene</code> 暴露的是<strong>只读快照对象/属性</strong>，按属性读取，不要当函数调用（旧交接文档曾写错，照抄会 <code>TypeError</code>）。</p>
+  <table>
+    <tr><th>接口</th><th>用途</th></tr>
+    <tr><td><code>countMismatches</code>（属性）</td><td>设备数量差异，正常为 <code>[]</code></td></tr>
+    <tr><td><code>seatingAudit</code>（属性）</td><td>座椅朝向审计，如 <code>{checked:42,faults:[]}</code></td></tr>
+    <tr><td><code>getDeviceTotal()</code></td><td>设备总数 295</td></tr>
+    <tr><td><code>focusDeviceByPointId('A03-C03')</code></td><td>按点位定位，自动化测试用</td></tr>
+    <tr><td><code>getRenderStats()</code> / <code>renderOnce()</code></td><td>渲染统计 / 强制渲染一帧（无头截图用）</td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section class="card" id="s7">
+  <h2>七、使用与运维</h2>
+
+  <h3>7.1 访问路径</h3>
+  <table>
+    <tr><th style="width:150px">入口</th><th>地址</th></tr>
+    <tr><td>官网首页</td><td><code>https://wisdomdance.cn/iot/</code> →「场景展示」板块底部入口卡</td></tr>
+    <tr><td>数字孪生页</td><td><code>https://wisdomdance.cn/iot/nanshi/</code></td></tr>
+    <tr><td>产品详情页</td><td><code>https://wisdomdance.cn/iot/device.html?id=dXXX</code></td></tr>
+    <tr><td>源码仓库</td><td><code>github.com/wisdom-wf/hn-iot</code></td></tr>
+  </table>
+
+  <h3>7.2 部署要点</h3>
+  <ul class="clean">
+    <li>本地→服务器：备份线上 <code>nanshi/</code> → 上传改动文件 → 目录 755 / 文件 644 → HTTP 200 与哈希校验。</li>
+    <li>改 <code>style.css</code> 或脚本必须同步升 <code>?v=</code> 版本号（HTML 不缓存、静态资源缓存 7 天）。</li>
+    <li>同步 V3 内核时保留三项适配：去 Vite CSS import、JSON 转 JS、GLTF 相对路径。</li>
+    <li><code>device.html</code> 为用户独立改动，后续同步不得覆盖。</li>
+    <li>公开仓库文档必须脱敏服务器 IP、SSH 别名与登录用户（用 <code>&lt;SERVER_IP&gt;</code> 等占位）。</li>
+  </ul>
+
+  <h3>7.3 备份清理铁律</h3>
+  <div class="note"><strong>用户明令：</strong>每次部署成功后立即清理旧备份，只保留最近 2 份（<code>iot-nanshi-backup-*</code>），删除上上次及更早的，避免占用空间。本规则已固化为长期约定。</div>
+
+  <h3>7.4 回归检查清单</h3>
+  <ul class="clean green">
+    <li>设备总数 <code>getDeviceTotal()=295</code>、<code>countMismatches=[]</code>。</li>
+    <li>10 个视角切换正常，屋顶开关、图层开关有效。</li>
+    <li>场景点击设备 → 图钉出现 → 左下角卡片更新 → 设备树反向选中。</li>
+    <li>左下角"查看详情"：可映射设备跳商品页、其余开本页弹窗。</li>
+    <li>移动端 390px：设备清单底部抽屉可见、场景不被全屏遮挡。</li>
+    <li>告警演示三阶段可切换；浏览器控制台零 error。</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section class="card" id="s8">
+  <h2>八、边界与后续</h2>
+
+  <h3>8.1 已知边界</h3>
+  <ul class="clean amber">
+    <li>咨询留言当前存浏览器 localStorage，正式接收需接后端接口或表单服务。</li>
+    <li>场景仿真数据与 JSON 接口为示意，非真实实时数据。</li>
+    <li>主 JS 包约 689 kB，超过 Vite 默认 500 kB 提示线，不影响运行但工程化阶段需拆包。</li>
+    <li>当前 draw call 较高（总览约 9,900），后续按区域优化。</li>
+  </ul>
+
+  <h3>8.2 后续路线</h3>
+  <table>
+    <tr><th style="width:70px">优先级</th><th>方向</th><th>说明</th></tr>
+    <tr><td><span class="tag t-red">P1</span></td><td>写实化</td><td>主体建筑 PBR 材质、精细人物与关键设备 GLTF 替换，需取得授权素材。</td></tr>
+    <tr><td><span class="tag t-warn">P2</span></td><td>性能</td><td>按区域拆分场景、降低 draw call；主包拆包。</td></tr>
+    <tr><td><span class="tag t-info">P4</span></td><td>架构</td><td>约 1,900 行 <code>main.js</code> 继续按功能拆模块，引入 TypeScript 与自动化测试。</td></tr>
+    <tr><td><span class="tag t-ok">待现场</span></td><td>工程化</td><td>DWG/竣工/机电/消防资料、现场复尺、点位与无线勘测，方可进入施工与合规验收。</td></tr>
+  </table>
+
+  <div class="ok-note" style="margin-top:20px">
+    <strong>一段话总结：</strong>本项目把一个方案演示级的 Three.js 原型，做成可对外交付、可持续迭代的官网数字孪生模块——架构上做到版本隔离与静态直跑，体验上做到设备可点可查、清单可按区域检索、移动端好用，工程上做到每次改动都可验证、可回滚、可追溯。它现在是一份可信的方案演示，而不是施工依据；下一步的写实化与工程化，需要授权素材与现场实测数据支撑。
+  </div>
+</section>
+
+<footer>红泥物联 · 院区数字孪生项目文档　|　v1.0 · 2026-11-29　|　方案演示级，坐标与点位待现场复核</footer>
+
+</div>
+</body>
+</html>
