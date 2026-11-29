@@ -102,10 +102,51 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
     button.append(children);
     mount.append(button);
   });
-  mount.append(empty);
+  const searchResults = element("div", "tree-search-results");
+  searchResults.hidden = true;
+  mount.after(searchResults, empty);
+
+  function syncSelectedRows() {
+    document.querySelectorAll("#device-tree .tree-device, .tree-search-results .tree-device").forEach(row => {
+      row.classList.toggle("selected", Number(row.dataset.index) === selectedIndex);
+    });
+  }
+
+  function renderSearchResults(q) {
+    searchResults.replaceChildren();
+    const matched = [...refs.devices.values()].filter(ref => ref.searchText.includes(q));
+    if (!matched.length) return;
+    searchResults.append(element("div", "search-result-title", `搜索结果 · ${matched.length} 件`));
+    matched.forEach(ref => {
+      const row = element("div", "tree-device search-result");
+      row.dataset.index = String(ref.index);
+      row.dataset.pointId = ref.device.pointId;
+      const main = element("button", "tree-device-main");
+      main.type = "button";
+      main.setAttribute("aria-label", `定位 ${ref.device.info.title}`);
+      main.append(element("span", "tree-dot"), element("span", "tree-device-name", ref.device.info.title));
+      const detail = element("button", "tree-detail-btn", "详情");
+      detail.type = "button";
+      detail.dataset.treeAction = "detail";
+      detail.setAttribute("aria-label", `查看 ${ref.device.info.title} 的详情`);
+      row.append(main, detail);
+      searchResults.append(row);
+    });
+    syncSelectedRows();
+  }
 
   function applyFilter() {
     const q = norm(query);
+    if (q) {
+      mount.hidden = true;
+      searchResults.hidden = false;
+      renderSearchResults(q);
+      empty.hidden = searchResults.childElementCount > 1;
+      return;
+    }
+    mount.hidden = false;
+    searchResults.hidden = true;
+    searchResults.replaceChildren();
     let anyResults = false;
     refs.regions.forEach((regionRef, region) => {
       let regionVisible = 0;
@@ -113,20 +154,19 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
         let roomVisible = 0;
         roomRef.items.forEach(({ index }) => {
           const ref = refs.devices.get(index);
-          const match = !q || ref.searchText.includes(q);
-          ref.row.hidden = !match;
-          if (match) roomVisible += 1;
+          ref.row.hidden = false;
+          roomVisible += 1;
         });
-        roomRef.count.textContent = q ? String(roomVisible) : String(roomRef.total);
+        roomRef.count.textContent = String(roomRef.total);
         roomRef.button.hidden = roomVisible === 0;
-        roomRef.children.hidden = q ? false : !expandedRooms.has(roomRef.key);
-        roomRef.button.setAttribute("aria-expanded", String(Boolean(q) || expandedRooms.has(roomRef.key)));
+        roomRef.children.hidden = !expandedRooms.has(roomRef.key);
+        roomRef.button.setAttribute("aria-expanded", String(expandedRooms.has(roomRef.key)));
         regionVisible += roomVisible;
       });
-      regionRef.count.textContent = q ? String(regionVisible) : String(regionRef.total);
+      regionRef.count.textContent = String(regionRef.total);
       regionRef.button.hidden = regionVisible === 0;
-      regionRef.children.hidden = q ? false : !expandedRegions.has(region);
-      regionRef.button.setAttribute("aria-expanded", String(Boolean(q) || expandedRegions.has(region)));
+      regionRef.children.hidden = !expandedRegions.has(region);
+      regionRef.button.setAttribute("aria-expanded", String(expandedRegions.has(region)));
       if (regionVisible > 0) anyResults = true;
     });
     empty.hidden = anyResults;
@@ -143,14 +183,11 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
   }
 
   function selectDevice(index, scroll = true) {
-    refs.devices.forEach(ref => ref.row.classList.toggle("selected", ref.index === index));
     selectedIndex = index;
+    if (scroll && index >= 0) revealDevice(index);
+    syncSelectedRows();
     const ref = refs.devices.get(index);
-    if (!ref) return;
-    if (scroll) {
-      revealDevice(index);
-      ref.row.scrollIntoView({ block: "nearest" });
-    }
+    if (scroll && ref) ref.row.scrollIntoView({ block: "nearest" });
   }
 
   function collapseAll() {
@@ -171,7 +208,7 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
     applyFilter();
   }
 
-  mount.addEventListener("click", event => {
+  function handleTreeClick(event) {
     const detailButton = event.target.closest("[data-tree-action='detail']");
     if (detailButton) {
       event.stopPropagation();
@@ -202,7 +239,9 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
       if (expandedRegions.has(key)) expandedRegions.delete(key); else expandedRegions.add(key);
     } else if (expandedRooms.has(key)) expandedRooms.delete(key); else expandedRooms.add(key);
     applyFilter();
-  });
+  }
+  mount.addEventListener("click", handleTreeClick);
+  searchResults.addEventListener("click", handleTreeClick);
 
   mount.addEventListener("keydown", event => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
