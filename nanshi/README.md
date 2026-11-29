@@ -6,6 +6,7 @@
 
 - 纯静态 ES module + 独立 importmap。`vendor/` 内置 three **0.170**（min）+ OrbitControls + GLTFLoader + BufferGeometryUtils，与官网主站的 r160 模块隔离，互不影响。
 - `src/*.js` 为 V3 内核，仅作 3 处适配：去掉 Vite 专有的 `import './style.css'`、`scenarios.json` 转 `scenarios.js`（原生 ESM 不能直接 import JSON）、GLTF 改相对路径。场景逻辑未改。
+- `src/device-tree.js` 是新增的区域设备树组件，只消费 `deviceInstances` 的 `areaPath`，不另建设备数据源。
 - 源码来自 `丁峰项目方案/outputs/南市街道康养中心-Codex交接包/09-ThreeJS-V3/`，后续内核更新需同步这三处适配。
 
 ## 诊断接口（浏览器控制台）
@@ -20,6 +21,9 @@ window.__nanshiScene.getWheelchairAssetState()  // 函数，返回 'loaded' / 'f
 window.__nanshiScene.getRenderStats()       // 函数，返回 draw call 等
 window.__nanshiScene.getDeviceTotal()       // 函数，返回设备实例总数 295
 window.__nanshiScene.getDeviceScreenPositions()  // 函数，返回各设备红点的屏幕坐标（点击回归测试用）
+window.__nanshiScene.getDeviceAreaPaths()    // 函数，返回 295 件设备的区域归属
+window.__nanshiScene.getSelectedDeviceIndex() // 函数，返回当前选中设备下标
+window.__nanshiScene.focusDeviceByPointId('A03-C03') // 函数，按点位编号定位，供自动化测试用
 ```
 
 > 旧交接文档曾把 `countMismatches`/`seatingAudit` 写成可调用形式，照抄会得到 `TypeError`。本模块以属性形式暴露，按上面写法读取。
@@ -31,8 +35,9 @@ window.__nanshiScene.getDeviceScreenPositions()  // 函数，返回各设备红�
 - 设备点击：设备单独优先拾取；红点重叠时按屏幕距离取最近中心；透明热区放大到 1.05m；hover 同步使用设备优先判定。
 - 大厅摆放：A03/A04 呼叫点贴左右侧墙；大厅 AP、跌倒雷达、吸顶摄像机、BLE 接收器贴雨棚板底或入口门楣；热水壶样机落到接待台台面。
 - 移动端：canvas CSS 尺寸随容器同步，补充 window resize/orientationchange 兜底。
+- 设备清单：区域→房间→设备三层树；点设备行平滑定位并高亮，点“详情”打开与场景演示同口径的弹窗；支持搜索与场景点击反向同步；移动端用抽屉承载。
 
 ## 待优化（后续）
 
 - P1 写实化：主体建筑 PBR 材质、精细人物与关键设备 GLTF 替换（需授权素材）。
-- P4 架构：约 1,658 行 `main.js` 按功能拆模块，引入 TypeScript 与自动化测试。
+- P4 架构：约 1,870 行 `main.js` 继续按功能拆模块，引入 TypeScript 与自动化测试。

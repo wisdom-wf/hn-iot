@@ -6,6 +6,7 @@ import { wing3Beds, wing3Bathroom, caveBeds, caveBathroom } from './room-layout.
 import { canWalk, navigationRegion, walkSpawn } from './navigation.js';
 import scenarios from './scenarios.js';
 import { routeProgress, stageAtElapsed } from './scenario-engine.js';
+import { createDeviceTree } from './device-tree.js';
 
 const sceneBootStartedAt = performance.now();
 const root = document.querySelector('#three-root');
@@ -300,10 +301,60 @@ function updateStatusScreen(title, status) {
 }
 const deviceCounts = {};
 const deviceInstances = [];
+// 设备清单树的数据源：只在这里生成一次区域归属，场景几何与树共用同一份 deviceInstances。
+const normText = value => String(value || '').replace(/[／\/]/g, '/').replace(/\s/g, '');
+function namedRoom(location, rooms) {
+  const text = normText(location);
+  const hit = rooms.find(room => text.includes(normText(room.name)));
+  return hit ? hit.name : '';
+}
+function hallZoneAt(x, z, l = '') {
+  if (l.includes('康复')) return '康复训练';
+  if (l.includes('餐厅') || l.includes('棋牌')) return '餐厅棋牌';
+  if (l.includes('接待') || l.includes('辅具') || l.includes('入口')) return '接待展示';
+  if (l.includes('休闲') || l.includes('阅读') || l.includes('茶歇')) return '休闲阅读';
+  if (l.includes('手工')) return '手工活动';
+  if (l.includes('书画')) return '书画创作';
+  const hit = HALL_ZONES.find(zone => Math.abs(x - zone.x) <= zone.w / 2 && Math.abs(z - zone.z) <= zone.d / 2);
+  if (hit) return hit.short;
+  let nearest = HALL_ZONES[0], best = Infinity;
+  HALL_ZONES.forEach(zone => {
+    const dx = (x - zone.x) / Math.max(zone.w, 1), dz = (z - zone.z) / Math.max(zone.d, 1);
+    const dist = dx * dx + dz * dz;
+    if (dist < best) { best = dist; nearest = zone; }
+  });
+  return nearest?.short || '公共区域';
+}
+function inferAreaPath(pointId, location, x, z) {
+  const p = String(pointId || '');
+  const l = normText(location);
+  if (/^C-N\d+/.test(p)) return ['窑洞北段', `C-N${p.slice(-2)}`, p];
+  if (/^C-E\d+/.test(p)) return ['窑洞东段', `C-E${p.slice(-2)}`, p];
+  if (/^3-R\d+/.test(p)) return ['3# 平房', `三人间 ${p.slice(-2)}`, p];
+  if (p.startsWith('3-C01') || p.startsWith('A13') || /监控室|总机房|消防控制室/.test(l)) return ['3# 平房', '消防控制室／监控室', p];
+  if (p.startsWith('A14') || l.includes('3#北段') || l.includes('3#北侧')) return ['3# 平房', '北段公共走廊', p];
+  if (/^A08|^A11|^S01/.test(p) || l.includes('护理站')) return ['2# 平房', '护理站', p];
+  if (l.includes('窑洞北段')) return ['窑洞北段', '北段公共区域', p];
+  if (l.includes('窑洞东段')) return ['窑洞东段', '东段公共区域', p];
+  const wing1Alias = { B06: '餐厅', B07: '浴室', B09: '厨房／备餐', B10: '认知症疗愈／音乐活动', B11: '包间', B12: '财务／档案' };
+  const wing1Room = Object.entries(wing1Alias).find(([id]) => p.startsWith(id))?.[1] || namedRoom(location, WING1_FUNCTIONS);
+  if (p.startsWith('B0') || p.startsWith('B1') || l.includes('1#')) return ['1# 平房', wing1Room || '公共区域', p];
+  if (l.includes('2#')) return ['2# 平房', namedRoom(location, WING2_ROOMS) || '公共区域', p];
+  if (l.includes('入口') || l.includes('门楼')) return ['入口与公共界面', '入口门楼', p];
+  if (l.includes('大厅') || /^A0[1-7]|^A1[2]|^A1[6-9]|^A2[0-4]|^A-H/.test(p)) return ['中央综合大厅', hallZoneAt(x, z, l), p];
+  if (z > 38) return ['入口与公共界面', '入口门楼', p];
+  if (z > 25) return ['1# 平房', '公共区域', p];
+  if (z < -25) return [x > 20 ? '窑洞东段' : '窑洞北段', '公共区域', p];
+  if (x < -7) return ['3# 平房', '公共区域', p];
+  if (x > 7) return ['2# 平房', '公共区域', p];
+  return ['待复核点位', '未分区', p];
+}
 function addDevice(code, pointId, x, y, z, location, options = {}) {
   const g = new THREE.Group(); g.name = `${pointId}-${code}`; g.position.set(x, y, z);
   g.rotation.y = options.rotationY || 0; layers.devices.add(g);
+  const areaPath = inferAreaPath(pointId, location, x, z);
   const info = meta(`${pointId} · ${DEVICE_NAMES[code] || code}`, `${location}。V1.3 方案点位，安装面、供电与视场待现场深化。`, '智能设备方案', '位置待复核', code, pointId);
+  info.areaPath = areaPath;
   let body;
   if (code === 'N04' || code === 'I14' || code === 'I02' || code === 'I19') {
     const radius = code === 'N04' ? 0.20 : code === 'I19' ? 0.13 : 0.16;
@@ -391,7 +442,7 @@ function addDevice(code, pointId, x, y, z, location, options = {}) {
   hotspot.name = 'device-hotspot'; hotspot.scale.setScalar(1.05);
   hotspot.userData = info; g.add(hotspot); pickables.push(hotspot); devicePickables.push(hotspot);
   deviceCounts[code] = (deviceCounts[code] || 0) + 1;
-  deviceInstances.push({ code, pointId, x, y, z, location, object: g, info });
+  deviceInstances.push({ code, pointId, x, y, z, rotationY: options.rotationY || 0, location, areaPath, object: g, info });
   return g;
 }
 function trimWindow(parent, x, y, z, width, height, facing = 'z') {
@@ -1278,6 +1329,13 @@ deviceInstances.forEach((d, i) => {
 deviceMarkers.instanceMatrix.needsUpdate = true; deviceMarkerHalos.instanceMatrix.needsUpdate = true;
 layers.devices.add(deviceMarkerHalos); layers.devices.add(deviceMarkers);
 pickables.push(deviceMarkers); devicePickables.push(deviceMarkers); // 红点本身可点，hit.instanceId 对应 deviceInstances 下标
+// 选中高亮：单个 billboard 环，避免为每个设备再建一圈几何体。
+const selectionHalo = new THREE.Mesh(
+  new THREE.RingGeometry(0.42, 0.55, 32),
+  new THREE.MeshBasicMaterial({ color: '#C4452F', side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.92 })
+);
+selectionHalo.name = 'device-selection-halo'; selectionHalo.visible = false; selectionHalo.renderOrder = 22;
+layers.devices.add(selectionHalo);
 layers.devices.visible = true; // 设备点位默认可见、可点击
 const devicesCheckbox = document.querySelector('[data-layer="devices"]');
 if (devicesCheckbox) devicesCheckbox.checked = true;
@@ -1373,6 +1431,145 @@ function focusZone(id) {
   camera.position.set(zone.x + 8.6, 11.2, zone.z + 10.4); orbit.update();
   document.querySelectorAll('.zone-row').forEach((row, index) => row.classList.toggle('active', HALL_ZONES[index].id === id));
 }
+
+let deviceTree = null;
+let selectedDeviceIndex = -1;
+let focusTween = null;
+function cancelFocusTween() {
+  if (!focusTween) return;
+  cancelAnimationFrame(focusTween.raf);
+  clearTimeout(focusTween.timeout);
+  focusTween = null;
+  orbit.enabled = true;
+}
+function flyTo(position, target, duration = 650) {
+  cancelFocusTween();
+  const fromPos = camera.position.clone(), fromTarget = orbit.target.clone();
+  const startedAt = performance.now();
+  orbit.enabled = false;
+  const tween = { raf: 0, timeout: 0 };
+  focusTween = tween;
+  function finish() {
+    if (focusTween !== tween) return;
+    camera.position.copy(position);
+    orbit.target.copy(target);
+    camera.lookAt(target);
+    clearTimeout(tween.timeout);
+    focusTween = null;
+    orbit.enabled = true;
+  }
+  function step(now) {
+    if (focusTween !== tween) return;
+    const t = Math.min(1, (now - startedAt) / duration);
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    camera.position.lerpVectors(fromPos, position, eased);
+    orbit.target.lerpVectors(fromTarget, target, eased);
+    camera.lookAt(orbit.target);
+    if (t < 1) tween.raf = requestAnimationFrame(step);
+    else finish();
+  }
+  tween.raf = requestAnimationFrame(step);
+  // 后台标签页可能暂停 rAF；兜底确保定位最终到位，不把用户卡在半途。
+  tween.timeout = setTimeout(finish, duration + 120);
+}
+function deviceFocusPoints(device) {
+  const target = new THREE.Vector3(device.x, device.y + 0.12, device.z);
+  const ceiling = ['N04', 'I14', 'I02', 'I19'].includes(device.code);
+  const wall = ['C01', 'C02', 'C03', 'C04', 'C05', 'C07', 'C08', 'I03', 'I05', 'I15', 'P02', 'P03'].includes(device.code);
+  const distance = ceiling ? 3.3 : 2.7;
+  const lift = ceiling ? 1.9 : 1.25;
+  if (wall && Math.abs(device.rotationY || 0) > 0.01) {
+    const front = new THREE.Vector3(Math.sin(device.rotationY), 0, Math.cos(device.rotationY));
+    return { target, position: target.clone().addScaledVector(front, distance).add(new THREE.Vector3(0, lift, 0)) };
+  }
+  return { target, position: target.clone().add(new THREE.Vector3(distance, lift, distance * 0.95)) };
+}
+function focusDevice(device, index) {
+  const i = typeof index === 'number' ? index : deviceInstances.indexOf(device);
+  if (!device || i < 0) return;
+  if (walkMode) setWalk(false);
+  layers.devices.visible = true;
+  document.querySelector('[data-layer="devices"]').checked = true;
+  orbit.autoRotate = false;
+  roofState(device.areaPath?.[0] === '入口与公共界面' ? roofVisible : false);
+  const { target, position } = deviceFocusPoints(device);
+  flyTo(position, target);
+  selectionHalo.position.copy(target);
+  selectionHalo.visible = true;
+  selectedDeviceIndex = i;
+  setDetails(device.info);
+  deviceTree?.selectDevice(i, true);
+}
+function deviceIndexFromHit(hit) {
+  if (!hit) return -1;
+  if (hit.object === deviceMarkers && hit.instanceId != null) return hit.instanceId;
+  const info = hit.object.userData;
+  if (!info?.pointId) return -1;
+  return deviceInstances.findIndex(item => item.info === info || item.pointId === info.pointId);
+}
+
+const deviceDialog = document.querySelector('#device-dialog');
+let dialogDevice = null;
+function openDeviceDetail(device) {
+  if (!device || !deviceDialog) return;
+  dialogDevice = device;
+  const info = device.info;
+  document.querySelector('#dialog-title').textContent = '设备详情';
+  document.querySelector('#dialog-code').textContent = info.code || '—';
+  document.querySelector('#dialog-type').textContent = info.areaPath?.join(' / ') || 'DEVICE';
+  document.querySelector('#dialog-name').textContent = info.title || '智能设备';
+  document.querySelector('#dialog-text').textContent = info.description || '点击查看设备说明。';
+  document.querySelector('#dialog-kind').textContent = info.kind || '智能设备方案';
+  document.querySelector('#dialog-area').textContent = info.area || '位置待复核';
+  document.querySelector('#dialog-point').textContent = device.pointId || '—';
+  setDetails(info);
+  if (typeof deviceDialog.showModal === 'function') deviceDialog.showModal();
+  else deviceDialog.setAttribute('open', '');
+}
+function closeDeviceDetail() {
+  if (!deviceDialog) return;
+  if (typeof deviceDialog.close === 'function' && deviceDialog.open) deviceDialog.close();
+  else deviceDialog.removeAttribute('open');
+}
+document.querySelector('#dialog-close')?.addEventListener('click', closeDeviceDetail);
+document.querySelector('#dialog-ok')?.addEventListener('click', closeDeviceDetail);
+deviceDialog?.addEventListener('click', event => { if (event.target === deviceDialog) closeDeviceDetail(); });
+document.querySelector('#dialog-focus')?.addEventListener('click', () => {
+  const device = dialogDevice;
+  closeDeviceDetail();
+  if (device) focusDevice(device);
+});
+
+function setInspectorTab(name) {
+  document.querySelectorAll('.inspector-tab').forEach(button => {
+    const active = button.dataset.inspectorTab === name;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
+  });
+  document.querySelector('#space-panel').hidden = name !== 'space';
+  document.querySelector('#device-panel').hidden = name !== 'devices';
+}
+function openDeviceList() {
+  setInspectorTab('devices');
+  if (window.matchMedia('(max-width:1180px)').matches) document.body.classList.add('device-list-open');
+}
+document.querySelectorAll('.inspector-tab').forEach(button => button.addEventListener('click', () => setInspectorTab(button.dataset.inspectorTab)));
+document.querySelector('#device-list-toggle')?.addEventListener('click', openDeviceList);
+document.querySelector('#device-list-close')?.addEventListener('click', () => document.body.classList.remove('device-list-open'));
+
+deviceTree = createDeviceTree({
+  mount: document.querySelector('#device-tree'),
+  searchInput: document.querySelector('#device-search'),
+  devices: deviceInstances,
+  onFocus: focusDevice,
+  onDetail: openDeviceDetail,
+});
+document.querySelector('#tree-collapse-btn')?.addEventListener('click', () => {
+  const search = document.querySelector('#device-search');
+  if (search) search.value = '';
+  deviceTree?.collapseAll();
+  deviceTree?.applyFilter();
+});
 const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
 renderer.domElement.addEventListener('click', event => {
   if (walkMode) return;
@@ -1393,6 +1590,18 @@ renderer.domElement.addEventListener('click', event => {
     setDetails(data); orbit.autoRotate = false;
     orbit.target.copy(focusPoint); orbit.update();
     document.querySelectorAll('.zone-row').forEach(row => row.classList.remove('active'));
+    const pickedIndex = deviceIndexFromHit(devicePick?.hit);
+    if (pickedIndex >= 0) {
+      selectedDeviceIndex = pickedIndex;
+      deviceTree?.selectDevice(pickedIndex, true);
+      selectionHalo.position.copy(deviceInstances[pickedIndex].object.position);
+      selectionHalo.position.y += 0.12;
+      selectionHalo.visible = true;
+    } else {
+      selectedDeviceIndex = -1;
+      deviceTree?.selectDevice(-1, false);
+      selectionHalo.visible = false;
+    }
   }
 });
 function resize() {
@@ -1443,6 +1652,7 @@ function renderScenarioStage(scenario, index) {
 function showView(view) {
   if (walkMode) { walkMode = false; lastWalkMouse = null; orbit.enabled = true; document.querySelector('#walk-hint').classList.remove('show'); }
   currentView = view;
+  deviceTree?.setActiveView(view);
   document.querySelectorAll('.nav-item,.mobile-tab').forEach(button => button.classList.toggle('active', button.dataset.view === view));
   document.querySelector('#view-title').textContent = viewTitles[view];
   document.querySelector('#scene-heading').textContent = ({
@@ -1580,7 +1790,11 @@ function animate() {
   const rawDelta = clock.getDelta();
   if (!sceneVisible || document.hidden) return; // 消耗 delta，避免恢复时跳变
   const delta = Math.min(rawDelta, 0.08), time = clock.elapsedTime;
-  if (!walkMode) orbit.update();
+  if (!walkMode && !focusTween) orbit.update();
+  if (selectionHalo.visible) {
+    selectionHalo.quaternion.copy(camera.quaternion);
+    selectionHalo.scale.setScalar(1 + Math.sin(time * 3.2) * 0.06);
+  }
   layers.people.children.forEach((p, i) => { p.position.y = Math.sin(time * 1.1 + i * 1.7) * 0.018; });
   if (activeScenario) {
     const { scenario, startedAt } = activeScenario;
@@ -1653,6 +1867,6 @@ function getDeviceScreenPositions() {
     };
   });
 }
-window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
+window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getDeviceAreaPaths: () => deviceInstances.map(d => ({ pointId: d.pointId, areaPath: d.areaPath })), getSelectedDeviceIndex: () => selectedDeviceIndex, getTreeState: () => ({ hasTree: Boolean(deviceTree), selected: deviceTree?.getSelected?.() ?? -1 }), focusDeviceByPointId: pointId => { const i = deviceInstances.findIndex(d => d.pointId === pointId); if (i >= 0) focusDevice(deviceInstances[i], i); return i >= 0; }, getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
 document.querySelector('#loading').classList.add('done');
 setTimeout(() => document.querySelector('#loading')?.remove(), 600);
