@@ -135,6 +135,7 @@
 .app .detail-image{position:relative;height:104px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#FBF1EC,#F4EDE2)}
 .app .detail-image::before{content:'';position:absolute;width:160px;height:160px;border:1px solid rgba(196,69,47,.14);border-radius:50%;}
 .app .detail-image #detail-code{font-family:var(--serif);font-size:40px;font-weight:900;color:var(--cinnabar);opacity:.72;z-index:1}
+.app .detail-image #detail-code.is-name{max-width:78%;font-size:15px;font-weight:700;line-height:1.4;text-align:center;white-space:normal;letter-spacing:0;opacity:.92}
 .app .detail-image .image-glow{position:absolute;width:70px;height:70px;background:rgba(217,130,84,.2);border-radius:50%;filter:blur(20px)}
 .app .detail-image>small{position:absolute;bottom:8px;right:10px;font:9px var(--mono);letter-spacing:.6px;color:var(--faint)}
 .app .detail-copy{padding:13px 14px}
@@ -204,11 +205,13 @@
 .app .tree-device{display:flex;align-items:center;gap:4px;padding-left:10px;min-width:0}
 .app .tree-device-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding:8px 7px;font-size:10.5px}
 .app .tree-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--cinnabar-l)}
-.app .tree-device-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .tree-device-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .tree-device-code{flex:0 0 auto;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:9px var(--mono);color:var(--faint)}
 .app .tree-detail-btn{flex:0 0 42px;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:7px 6px;font-size:10px;color:var(--soft);white-space:nowrap}
 .app .tree-detail-btn:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
 .app .tree-device.selected .tree-device-main{background:#FBF1EC;border-color:var(--cinnabar);color:var(--cinnabar)}
 .app .tree-device.selected .tree-dot{background:var(--cinnabar)}
+.app .tree-device.selected .tree-device-code{color:var(--cinnabar)}
 .app .tree-empty{padding:18px 10px;text-align:center;color:var(--faint);font-size:11px}
 .app .tree-footnote{margin:8px 2px 0;color:var(--faint);font-size:9px;line-height:1.6}
 .device-dialog{width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:16px;padding:0;background:var(--white);color:var(--ink)}
@@ -218,10 +221,10 @@
 .dialog-head h2{font-family:var(--serif);font-size:18px;font-weight:700;margin-top:4px}
 .dialog-close{border:0;background:none;font-size:22px;line-height:1;color:var(--faint)}
 .dialog-body{padding:18px 20px}
-.dialog-code{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
-.dialog-code span{font:700 26px var(--serif);color:var(--cinnabar)}
-.dialog-code small{font:9px var(--mono);color:var(--faint)}
-.dialog-copy h3{font-size:14px;font-weight:700;margin:0 0 8px}
+.dialog-identity{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dialog-identity .dialog-badge{font:9px var(--mono);letter-spacing:.4px;color:var(--cinnabar);background:#FBF1EC;border-radius:5px;padding:3px 6px}
+.dialog-identity small{font:9px var(--mono);color:var(--faint)}
+.dialog-copy h3{font-family:var(--serif);font-size:20px;font-weight:700;margin:0 0 8px;color:var(--ink)}
 .dialog-copy p{font-size:12px;line-height:1.7;color:var(--soft);margin:0}
 .dialog-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .dialog-stats div{padding:10px;background:var(--paper);border-radius:8px}

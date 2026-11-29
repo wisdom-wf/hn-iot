@@ -37,6 +37,28 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
   let query = "";
   let selectedIndex = -1;
 
+  function makeDeviceRow(ref) {
+    const { device, index } = ref;
+    const name = device.info.title || "智能设备";
+    const row = element("div", "tree-device");
+    row.dataset.index = String(index);
+    row.dataset.pointId = device.pointId;
+    const main = element("button", "tree-device-main");
+    main.type = "button";
+    main.setAttribute("aria-label", `定位 ${name}`);
+    main.append(
+      element("span", "tree-dot"),
+      element("span", "tree-device-name", name),
+      element("span", "tree-device-code", device.pointId)
+    );
+    const detail = element("button", "tree-detail-btn", "详情");
+    detail.type = "button";
+    detail.dataset.treeAction = "detail";
+    detail.setAttribute("aria-label", `查看 ${name} 的详情`);
+    row.append(main, detail);
+    return row;
+  }
+
   const empty = element("div", "tree-empty", emptyText || "没有匹配的设备");
   empty.hidden = true;
 
@@ -79,18 +101,7 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
       regionRef.total += items.length;
 
       items.forEach(({ device, index }) => {
-        const row = element("div", "tree-device");
-        row.dataset.index = String(index);
-        row.dataset.pointId = device.pointId;
-        const main = element("button", "tree-device-main");
-        main.type = "button";
-        main.setAttribute("aria-label", `定位 ${device.info.title}`);
-        main.append(element("span", "tree-dot"), element("span", "tree-device-name", device.info.title));
-        const detail = element("button", "tree-detail-btn", "详情");
-        detail.type = "button";
-        detail.dataset.treeAction = "detail";
-        detail.setAttribute("aria-label", `查看 ${device.info.title} 的详情`);
-        row.append(main, detail);
+        const row = makeDeviceRow({ device, index });
         roomChildren.append(row);
         refs.devices.set(index, { index, row, device, searchText: norm(`${device.pointId} ${device.info.title} ${device.location} ${device.areaPath.join(" ")} ${CODE_ALIASES[device.code] || ""}`) });
       });
@@ -118,18 +129,8 @@ export function createDeviceTree({ mount, devices, searchInput, emptyText, onFoc
     if (!matched.length) return;
     searchResults.append(element("div", "search-result-title", `搜索结果 · ${matched.length} 件`));
     matched.forEach(ref => {
-      const row = element("div", "tree-device search-result");
-      row.dataset.index = String(ref.index);
-      row.dataset.pointId = ref.device.pointId;
-      const main = element("button", "tree-device-main");
-      main.type = "button";
-      main.setAttribute("aria-label", `定位 ${ref.device.info.title}`);
-      main.append(element("span", "tree-dot"), element("span", "tree-device-name", ref.device.info.title));
-      const detail = element("button", "tree-detail-btn", "详情");
-      detail.type = "button";
-      detail.dataset.treeAction = "detail";
-      detail.setAttribute("aria-label", `查看 ${ref.device.info.title} 的详情`);
-      row.append(main, detail);
+      const row = makeDeviceRow(ref);
+      row.classList.add("search-result");
       searchResults.append(row);
     });
     syncSelectedRows();

@@ -6,7 +6,7 @@ import { wing3Beds, wing3Bathroom, caveBeds, caveBathroom } from './room-layout.
 import { canWalk, navigationRegion, walkSpawn } from './navigation.js';
 import scenarios from './scenarios.js';
 import { routeProgress, stageAtElapsed } from './scenario-engine.js';
-import { createDeviceTree } from './device-tree.js';
+import { createDeviceTree } from './device-tree.js?v=20261129t';
 
 const sceneBootStartedAt = performance.now();
 const root = document.querySelector('#three-root');
@@ -258,6 +258,28 @@ function tag(title, x, y, z, subtitle = '', width = 6.5) {
   s.position.set(x, y, z); s.scale.set(width, width * 160 / 768, 1); s.renderOrder = 10;
   layers.labels.add(s); return s;
 }
+function makePinTexture() {
+  const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 160;
+  const c = canvas.getContext('2d');
+  c.clearRect(0, 0, 128, 160);
+  c.fillStyle = 'rgba(29,29,31,.16)';
+  c.beginPath(); c.ellipse(64, 151, 20, 5, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#C4452F';
+  c.beginPath();
+  c.moveTo(64, 12);
+  c.bezierCurveTo(35, 12, 16, 34, 16, 66);
+  c.bezierCurveTo(16, 102, 64, 146, 64, 146);
+  c.bezierCurveTo(64, 146, 112, 102, 112, 66);
+  c.bezierCurveTo(112, 34, 93, 12, 64, 12);
+  c.closePath(); c.fill();
+  c.fillStyle = '#FFFFFF';
+  c.beginPath(); c.arc(64, 62, 19, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#C4452F';
+  c.beginPath(); c.arc(64, 62, 7, 0, Math.PI * 2); c.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 const DEVICE_NAMES = {
   C01: '床头有线呼叫', C02: '卫浴拉绳呼叫', C03: '公共区有线呼叫', C04: '居室门口指示灯',
   C05: '分区呼叫控制器', C06: '护理站本地呼叫主机', C07: '走廊接警声光', C08: '卫浴门口指示灯',
@@ -353,7 +375,10 @@ function addDevice(code, pointId, x, y, z, location, options = {}) {
   const g = new THREE.Group(); g.name = `${pointId}-${code}`; g.position.set(x, y, z);
   g.rotation.y = options.rotationY || 0; layers.devices.add(g);
   const areaPath = inferAreaPath(pointId, location, x, z);
-  const info = meta(`${pointId} · ${DEVICE_NAMES[code] || code}`, `${location}。V1.3 方案点位，安装面、供电与视场待现场深化。`, '智能设备方案', '位置待复核', code, pointId);
+  const deviceName = DEVICE_NAMES[code] || code;
+  const info = meta(deviceName, `${location}。V1.3 方案点位，安装面、供电与视场待现场深化。`, '智能设备方案', '位置待复核', code, pointId);
+  info.hero = deviceName;
+  info.pointId = pointId;
   info.areaPath = areaPath;
   let body;
   if (code === 'N04' || code === 'I14' || code === 'I02' || code === 'I19') {
@@ -1328,14 +1353,44 @@ deviceInstances.forEach((d, i) => {
 });
 deviceMarkers.instanceMatrix.needsUpdate = true; deviceMarkerHalos.instanceMatrix.needsUpdate = true;
 layers.devices.add(deviceMarkerHalos); layers.devices.add(deviceMarkers);
+let selectedMarkerIndex = -1;
+function setDeviceMarkerVisible(index, visible) {
+  if (index < 0 || index >= deviceInstances.length) return;
+  const d = deviceInstances[index];
+  const k = visible ? 1 : 0;
+  _m4.makeScale(0.15 * k, 0.15 * k, 0.15 * k).setPosition(d.x, d.y + 0.46, d.z);
+  deviceMarkers.setMatrixAt(index, _m4);
+  _m4.makeScale(0.30 * k, 0.30 * k, 0.30 * k).setPosition(d.x, d.y + 0.46, d.z);
+  deviceMarkerHalos.setMatrixAt(index, _m4);
+  deviceMarkers.instanceMatrix.needsUpdate = true;
+  deviceMarkerHalos.instanceMatrix.needsUpdate = true;
+}
 pickables.push(deviceMarkers); devicePickables.push(deviceMarkers); // 红点本身可点，hit.instanceId 对应 deviceInstances 下标
-// 选中高亮：单个 billboard 环，避免为每个设备再建一圈几何体。
-const selectionHalo = new THREE.Mesh(
-  new THREE.RingGeometry(0.42, 0.55, 32),
-  new THREE.MeshBasicMaterial({ color: '#C4452F', side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.92 })
-);
-selectionHalo.name = 'device-selection-halo'; selectionHalo.visible = false; selectionHalo.renderOrder = 22;
-layers.devices.add(selectionHalo);
+// 选中标记：单个地图图钉 sprite，始终朝向相机，避免红圈压过设备本体。
+const selectionPin = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makePinTexture(), transparent: true, depthTest: false, depthWrite: false
+}));
+selectionPin.name = 'device-selection-pin';
+selectionPin.center.set(0.5, 0.06);
+const PIN_SCALE = { x: 0.44, y: 0.55 };
+selectionPin.scale.set(PIN_SCALE.x, PIN_SCALE.y, 1);
+selectionPin.visible = false;
+selectionPin.renderOrder = 22;
+let selectionPinBaseY = 0;
+function showSelectionPin(device, index = deviceInstances.indexOf(device)) {
+  if (selectedMarkerIndex >= 0 && selectedMarkerIndex !== index) setDeviceMarkerVisible(selectedMarkerIndex, true);
+  selectedMarkerIndex = index;
+  if (index >= 0) setDeviceMarkerVisible(index, false);
+  selectionPin.position.set(device.x, device.y + 0.12, device.z);
+  selectionPinBaseY = selectionPin.position.y;
+  selectionPin.visible = true;
+}
+function hideSelectionPin() {
+  selectionPin.visible = false;
+  if (selectedMarkerIndex >= 0) setDeviceMarkerVisible(selectedMarkerIndex, true);
+  selectedMarkerIndex = -1;
+}
+layers.devices.add(selectionPin);
 layers.devices.visible = true; // 设备点位默认可见、可点击
 const devicesCheckbox = document.querySelector('[data-layer="devices"]');
 if (devicesCheckbox) devicesCheckbox.checked = true;
@@ -1411,12 +1466,14 @@ HALL_ZONES.forEach((zone, index) => {
   button.addEventListener('click', () => focusZone(zone.id)); zoneRows.append(button);
 });
 function setDetails(data) {
+  const hero = document.querySelector('#detail-code');
+  hero.textContent = data.hero || data.code || 'NS';
+  hero.classList.toggle('is-name', Boolean(data.hero));
   document.querySelector('#detail-title').textContent = data.title || '空间信息';
   document.querySelector('#detail-name').textContent = data.title || '院区整体场景';
   document.querySelector('#detail-text').textContent = data.description || '点击房间、功能区或智能化候选点查看信息。';
   document.querySelector('#detail-kind').textContent = data.kind || '综合康养';
   document.querySelector('#detail-area').textContent = data.area || '分项面积见图纸';
-  document.querySelector('#detail-code').textContent = data.code || 'NS';
   document.querySelector('#detail-type').textContent = data.type || 'CAMPUS OVERVIEW';
   document.querySelector('#selected-name').textContent = data.title || '南市街道 · 康养中心';
   document.querySelector('#selected-desc').textContent = data.description || '点击场景中的建筑或功能区查看信息';
@@ -1494,8 +1551,7 @@ function focusDevice(device, index) {
   roofState(device.areaPath?.[0] === '入口与公共界面' ? roofVisible : false);
   const { target, position } = deviceFocusPoints(device);
   flyTo(position, target);
-  selectionHalo.position.copy(target);
-  selectionHalo.visible = true;
+  showSelectionPin(device, i);
   selectedDeviceIndex = i;
   setDetails(device.info);
   deviceTree?.selectDevice(i, true);
@@ -1594,13 +1650,11 @@ renderer.domElement.addEventListener('click', event => {
     if (pickedIndex >= 0) {
       selectedDeviceIndex = pickedIndex;
       deviceTree?.selectDevice(pickedIndex, true);
-      selectionHalo.position.copy(deviceInstances[pickedIndex].object.position);
-      selectionHalo.position.y += 0.12;
-      selectionHalo.visible = true;
+      showSelectionPin(deviceInstances[pickedIndex], pickedIndex);
     } else {
       selectedDeviceIndex = -1;
       deviceTree?.selectDevice(-1, false);
-      selectionHalo.visible = false;
+      hideSelectionPin();
     }
   }
 });
@@ -1791,9 +1845,10 @@ function animate() {
   if (!sceneVisible || document.hidden) return; // 消耗 delta，避免恢复时跳变
   const delta = Math.min(rawDelta, 0.08), time = clock.elapsedTime;
   if (!walkMode && !focusTween) orbit.update();
-  if (selectionHalo.visible) {
-    selectionHalo.quaternion.copy(camera.quaternion);
-    selectionHalo.scale.setScalar(1 + Math.sin(time * 3.2) * 0.06);
+  if (selectionPin.visible) {
+    const pulse = 1 + Math.sin(time * 2.8) * 0.03;
+    selectionPin.scale.set(PIN_SCALE.x * pulse, PIN_SCALE.y * pulse, 1);
+    selectionPin.position.y = selectionPinBaseY + Math.sin(time * 2.8) * 0.03;
   }
   layers.people.children.forEach((p, i) => { p.position.y = Math.sin(time * 1.1 + i * 1.7) * 0.018; });
   if (activeScenario) {
@@ -1867,6 +1922,6 @@ function getDeviceScreenPositions() {
     };
   });
 }
-window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getDeviceAreaPaths: () => deviceInstances.map(d => ({ pointId: d.pointId, areaPath: d.areaPath })), getSelectedDeviceIndex: () => selectedDeviceIndex, getTreeState: () => ({ hasTree: Boolean(deviceTree), selected: deviceTree?.getSelected?.() ?? -1 }), focusDeviceByPointId: pointId => { const i = deviceInstances.findIndex(d => d.pointId === pointId); if (i >= 0) focusDevice(deviceInstances[i], i); return i >= 0; }, getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
+window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getDeviceAreaPaths: () => deviceInstances.map(d => ({ pointId: d.pointId, areaPath: d.areaPath })), getSelectedDeviceIndex: () => selectedDeviceIndex, getTreeState: () => ({ hasTree: Boolean(deviceTree), selected: deviceTree?.getSelected?.() ?? -1 }), focusDeviceByPointId: pointId => { const i = deviceInstances.findIndex(d => d.pointId === pointId); if (i >= 0) focusDevice(deviceInstances[i], i); return i >= 0; }, getSelectionMarker: () => ({ name: selectionPin.name, visible: selectionPin.visible, position: selectionPin.position.toArray(), scale: selectionPin.scale.toArray() }), getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
 document.querySelector('#loading').classList.add('done');
 setTimeout(() => document.querySelector('#loading')?.remove(), 600);

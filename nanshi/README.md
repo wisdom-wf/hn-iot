@@ -24,6 +24,7 @@ window.__nanshiScene.getDeviceScreenPositions()  // 函数，返回各设备红�
 window.__nanshiScene.getDeviceAreaPaths()    // 函数，返回 295 件设备的区域归属
 window.__nanshiScene.getSelectedDeviceIndex() // 函数，返回当前选中设备下标
 window.__nanshiScene.focusDeviceByPointId('A03-C03') // 函数，按点位编号定位，供自动化测试用
+window.__nanshiScene.getSelectionMarker() // 函数，返回选中图钉的可见性、位置与缩放
 ```
 
 > 旧交接文档曾把 `countMismatches`/`seatingAudit` 写成可调用形式，照抄会得到 `TypeError`。本模块以属性形式暴露，按上面写法读取。
@@ -35,8 +36,9 @@ window.__nanshiScene.focusDeviceByPointId('A03-C03') // 函数，按点位编号
 - 设备点击：设备单独优先拾取；红点重叠时按屏幕距离取最近中心；透明热区放大到 1.05m；hover 同步使用设备优先判定。
 - 大厅摆放：A03/A04 呼叫点贴左右侧墙；大厅 AP、跌倒雷达、吸顶摄像机、BLE 接收器贴雨棚板底或入口门楣；热水壶样机落到接待台台面。
 - 移动端：canvas CSS 尺寸随容器同步，补充 window resize/orientationchange 兜底。
-- 设备清单：区域→房间→设备三层树；点设备行平滑定位并高亮，点“详情”打开与场景演示同口径的弹窗；支持搜索与场景点击反向同步；移动端用抽屉承载。
+- 设备清单：区域→房间→设备三层树；点设备行平滑定位并显示图钉，点“详情”打开与场景演示同口径的弹窗；支持搜索与场景点击反向同步；移动端用抽屉承载。
 - 设备清单布局：搜索结果显示为独立扁平列表，不再强制展开整棵树；窄抽屉下单行截断、按钮固定宽度、面板禁止横向溢出。`style.css` 与脚本均带 `?v=` 版本号，避免 7 天强缓存造成样式错位。
+- 选中标记与信息层级：选中设备改用地图图钉 sprite，自动隐藏该设备原红点/光晕、取消选中再恢复，避免图钉与红圈叠加；设备名称优先显示，点位编号与型号编码降级为小号灰字/内部标签，详情弹窗与空间信息卡同步调整。
 
 ## 待优化（后续）
 

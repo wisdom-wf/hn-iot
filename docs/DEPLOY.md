@@ -1,6 +1,3 @@
-> [!NOTE]
-> 本文档为公开仓库版本：服务器 IP、SSH 别名与登录用户已用 `<...>` 占位符替换，部署流程与踩坑记录保持完整。实际连接信息保存在本地项目目录的未脱敏版本。
-
 # 红泥物联官网 · 部署说明
 
 ## 线上地址
@@ -166,7 +163,14 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://wisdomdance.cn/iot/assets/vend
   - 根因：`style.css` 改了但未升版本号，浏览器 7 天强缓存命中旧样式，导致标签页/输入框/树节点退化成原生样式；同时搜索时强制展开全部区域与房间，窄抽屉内形成拥挤长列表。
   - 修复：`style.css` 增加 `?v=20261129p`；右侧检查器加宽到 320px，移动端抽屉加宽到 420px/94vw；树节点统一单行截断、详情按钮固定宽度、面板禁止横向溢出；搜索结果改为独立扁平列表，不再展开整棵树。
   - 验证：800px 抽屉与 1440px 桌面均无横向溢出（面板 scrollWidth=clientWidth）；“墙面呼叫”搜索 8 条扁平结果；设备行定位、详情弹窗、点位编号与控制台零 error 均通过。
-  - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-151420.tgz`；更新 `nanshi/index.html`、`style.css`、`src/device-tree.js`；本地/线上 SHA-256 一致；样式与脚本均为 `?v=20261129p`。首页/主站/jxy/ycsl/kalakala 均 200。
+  - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-151420.tgz`；更新 `nanshi/index.html`、`style.css`、`src/device-tree.js`；本地/线上 SHA-256 一致；样式 `?v=20261129p`、脚本 `?v=20261129p`。首页/主站/jxy/ycsl/kalakala 均 200。
+
+- **2026-11-29 15:41 选中图钉与名称优先上线**（用户反馈“选中设备用图钉标识，红圈太突兀；编号只是内部使用，名字优先”）：
+  - 交互：选中反馈从 billboard 红圈改为地图图钉 sprite（CanvasTexture，始终朝向相机）；选中时隐藏该设备红点与光晕、取消选中恢复，避免图钉与红圈叠加；图钉缩放 0.44×0.55，带轻微呼吸浮动。
+  - 信息层级：`addDevice()` 的 `info.title` 改为纯设备名称；设备树、搜索结果、详情弹窗、空间信息卡均名称优先；点位编号变为小号灰字/内部点位标签。详情弹窗标题字号提升到 20px，型号编码降为小徽标。
+  - 缓存：`device-tree.js` 的 import 也带 `?v=`，与 `style.css`/`main.js` 同步升到 `?v=20261129t`，避免 7 天 immutable 缓存导致子模块旧文件。
+  - 验证：295 件设备；`A03-C03` 定位后 `getSelectionMarker()` 返回 `device-selection-pin`、可见、缩放 0.44×0.55；“墙面呼叫”命中 8 条，首行名称“公共区有线呼叫”、编号“A03-C03”次级显示；详情弹窗名称 20px、编码小徽标、内部点位标签正确；390px 抽屉 `scrollWidth=clientWidth=390`，控制台零 error。
+  - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-154128.tgz`；更新 `nanshi/index.html`、`style.css`、`src/main.js`、`src/device-tree.js`；四个文件本地/线上 SHA-256 一致（`4722434a…`/`30c97468…`/`0e75b789…`/`f2f861ae…`）；样式与脚本均 `?v=20261129t`。首页/主站/jxy/ycsl/kalakala 均 200。
 
 ## 待办 / 已知边界
 - 顶部"联系咨询"已接入真实电话：**19891412142（源头厂家销售）**，点击弹出联系卡片，支持一键拨打（`tel:`）与复制号码；主页导航/CTA/页脚、详情页导航/页脚均已接入。
