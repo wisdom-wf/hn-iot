@@ -824,7 +824,7 @@ function makeWing(key, spec, rooms) {
       } else {
         for (const placement of wing3Beds()) {
           bed(rg, placement.x, placement.z, placement.width, placement.length);
-          addDevice('C01', `${rooms[i].id}-B0${placement.index + 1}-C01`, spec.x + placement.x, 1.19, centerZ - 1.23, `${rooms[i].id} 床位 ${placement.index + 1} 的床头呼叫`);
+          addDevice('C01', `${rooms[i].id}-B0${placement.index + 1}-C01`, spec.x + placement.x, 1.19, centerZ - pitch / 2 + 0.14, `${rooms[i].id} 床位 ${placement.index + 1} 的床头呼叫`);
           addDevice('I18', `${rooms[i].id}-B0${placement.index + 1}-I18`, spec.x + placement.x + 0.34, 0.82, centerZ + 0.86, `${rooms[i].id} 失能老人定位卡配发示意；卡随人使用`);
         }
         const bath = wing3Bathroom(w, pitch);
@@ -835,7 +835,8 @@ function makeWing(key, spec, rooms) {
         box(rg, 'ensuite-toilet', bath.x, 0.50, 0.74, 0.42, 0.50, 0.58, 'ivory');
         box(rg, 'ensuite-cabinet', bath.x, 0.55, 0.54, 0.61, 0.78, 0.59, 'ivory');
         for (const bx of [-0.55, 1.75, 3.90]) box(rg, 'bedside-cabinet', bx, 0.48, 1.20, 0.38, 0.62, 0.38, 'lightWood');
-        addDevice('C02', `${rooms[i].id}-W-C02`, spec.x + bath.x - 0.38, 1.90, centerZ - 0.45, `${rooms[i].id} 外侧卫浴拉绳`);
+        // 拉绳贴卫浴西外墙内表面（x=spec.x-4.81），面板朝 +X，不再悬在卫浴中央。
+        addDevice('C02', `${rooms[i].id}-W-C02`, spec.x - 4.76, 1.90, centerZ - 0.45, `${rooms[i].id} 卫浴西墙拉绳`, { rotationY: Math.PI / 2 });
         addDevice('C04', `${rooms[i].id}-D-C04`, spec.x + 5.12, 2.48, centerZ + 0.65, `${rooms[i].id} 大厅侧门口呼叫指示灯`);
       }
     } else if (i < 2) {
@@ -862,8 +863,10 @@ function makeWing(key, spec, rooms) {
       addDevice('P02', 'A08-P02', spec.x - 2.15, 1.87, centerZ + 0.48, '2# 护理站工作终端');
       addDevice('C06', 'A08-C06', spec.x - 0.62, 1.64, centerZ + 0.48, '2# 护理站本地呼叫主机');
       addDevice('N05', 'A08-N05', spec.x + 4.0, 0.90, centerZ - 0.98, '2# 护理站核心弱电机柜');
-      addDevice('I15', 'A08-I15', spec.x + 3.48, 2.10, centerZ - 1.10, '护理站核心机柜门磁');
-      addDevice('I15', 'A19-I15', spec.x + 4.65, 2.10, centerZ + 0.70, '护理站药柜门磁');
+      // 门磁贴柜门：机柜正面朝 +Z（rack-front 在 z+0.335），顶 y=1.79。
+      addDevice('I15', 'A08-I15', spec.x + 4.28, 1.46, centerZ - 0.98 + 0.37, '护理站核心机柜门磁');
+      // 药柜 cabinet(3.92,-0.96,1.45,1.55)：门朝 -Z，右门边 x=spec.x+4.645。
+      addDevice('I15', 'A19-I15', spec.x + 4.45, 1.30, centerZ - 0.96 - 0.23, '护理站药柜门磁', { rotationY: Math.PI });
       addDevice('I17', 'A08-I17', spec.x + 1.55, 0.96, centerZ + 0.47, '护理站四合一健康检测仪');
       addDevice('I07', 'A08-I07', spec.x + 2.10, 0.95, centerZ + 0.47, '护理站臂式血压计');
       addDevice('I08', 'A08-I08', spec.x + 2.65, 0.31, centerZ + 0.60, '护理站智能体脂秤');
@@ -974,13 +977,15 @@ function makeCave(room, x, z, width, depth, east = false) {
   box(g, 'cave-bath-door-lintel', doorX, 2.43, bathFront, doorW, 0.34, 0.11, 'plaster');
   cylinder(g, 'cave-sink', -0.62, 0.82, bath.z - 0.15, 0.21, 0.12, 'ivory');
   box(g, 'cave-toilet', width / 2 - 0.66, 0.47, bath.z - 0.12, 0.37, 0.40, 0.57, 'ivory');
-  const [pullX, pullZ] = worldAt(0.08, bath.z);
-  addDevice('C02', `${room.id}-W-C02`, pullX, 1.91, pullZ, `${room.id} 卫浴拉绳`);
+  // 拉绳贴卫浴后墙内表面（局部 z=-depth/2+0.39），面板朝房内；不再悬在卫浴中央。
+  const [pullX, pullZ] = worldAt(0.08, -depth / 2 + 0.39);
+  addDevice('C02', `${room.id}-W-C02`, pullX, 1.91, pullZ, `${room.id} 卫浴后墙拉绳`, { rotationY: east ? -Math.PI / 2 : 0 });
   const [lightX, lightZ] = worldAt(0.72, depth / 2 + 0.14);
   addDevice('C04', `${room.id}-D-C04`, lightX, 2.45, lightZ, `${room.id} 门口呼叫指示灯`);
   if (room.id.startsWith('C-N') && Number(room.id.slice(-2)) >= 9) {
+    // 吸顶雷达贴卫浴隔断顶沿（0.29+2.6=2.89），不再悬在 2.76 的半空。
     const [radarX, radarZ] = worldAt(-0.22, bath.z);
-    addDevice('I02', `${room.id}-W-I02`, radarX, 2.76, radarZ, `${room.id} 失智样板卫浴的非成像跌倒雷达`);
+    addDevice('I02', `${room.id}-W-I02`, radarX, 2.86, radarZ, `${room.id} 失智样板卫浴的非成像跌倒雷达`);
     const [magnetX, magnetZ] = worldAt(-0.66, depth / 2 + 0.15);
     addDevice('I15', `${room.id}-D-I15`, magnetX, 2.08, magnetZ, `${room.id} 房门门磁`);
   }
@@ -1308,10 +1313,14 @@ for (const [id, x, z] of [
   addDevice('N05', `${id}-N05`, x, 0.90, z, `${id} 区域弱电机柜`);
   addDevice('P04', `${id}-P04`, x + 0.7, 1.18, z, `${id} 值班工作人员手持终端配发示意`);
 }
-for (const [id, x, z] of [
-  ['B04', 27.4, -30.5], ['B05', wing1X('B09') - 0.8, PLAN.wing1.z + 1.2],
-  ['B09', wing1X('B09'), PLAN.wing1.z - 2.7], ['B12', wing1X('B12'), PLAN.wing1.z - 2.7],
-]) addDevice('I15', `${id}-I15`, x, 2.12, z, `${id} 后勤／门禁门磁`);
+// 后勤／门禁门磁贴到真实门框或墙面：1# 各房间门框世界 z=p.z-p.depth/2（门框厚 0.08），
+// B04 位于洗衣/消毒区，贴该区西墙内表面 x=29.5-3.76+0.09。
+const wing1DoorZ = PLAN.wing1.z - PLAN.wing1.depth / 2 + 0.06;
+const laundryWestX = 29.5 - 3.76 + 0.09;
+addDevice('I15', 'B04-I15', laundryWestX, 2.12, -30.5, 'B04 后勤区西墙门磁', { rotationY: Math.PI / 2 });
+for (const [id, x] of [
+  ['B05', wing1X('B09') - 0.8], ['B09', wing1X('B09')], ['B12', wing1X('B12')],
+]) addDevice('I15', `${id}-I15`, x, 2.12, wing1DoorZ, `${id} 房间门框门磁`);
 for (const [id, index, x, z] of [
   ['A09', 1, 16.0, wing2Z(3) - 0.48], ['A09', 2, 16.6, wing2Z(3) + 0.46],
   ['A11', 1, 15.7, wing2Z(4) - 0.50], ['A11', 2, 16.4, wing2Z(4) + 0.48],
