@@ -156,14 +156,46 @@ MAT.caveGlass.map = photographedGlassTexture(); MAT.caveGlass.color.set('#ffffff
 const layers = Object.fromEntries(['landscape', 'buildings', 'roofs', 'furniture', 'people', 'devices', 'labels', 'cabling'].map(key => [key, new THREE.Group()]));
 Object.values(layers).forEach(group => scene.add(group));
 const pickables = [];
+// 设备单独建拾取集合：红点有 depthTest:false，视觉上浮在屋顶/楼板之上，
+// 如果仍按普通场景顺序取第一个命中，屋顶/楼板会抢在设备前面，导致“看得见点不中”。
+const devicePickables = [];
+function isObjectVisible(object) {
+  let o = object;
+  while (o) { if (!o.visible) return false; o = o.parent; }
+  return true;
+}
 // 拾取时过滤隐藏图层的对象（否则隐藏的线缆/设备仍会被射线命中）
 function firstVisibleHit(hits) {
+  for (const hit of hits) if (isObjectVisible(hit.object)) return hit;
+  return null;
+}
+function deviceDataFromHit(hit) {
+  if (!hit) return null;
+  if (hit.object === deviceMarkers && hit.instanceId != null) return deviceInstances[hit.instanceId]?.info || null;
+  return hit.object.userData?.title ? hit.object.userData : null;
+}
+function firstDeviceHit(hits) {
   for (const hit of hits) {
-    let o = hit.object, visible = true;
-    while (o) { if (!o.visible) { visible = false; break; } o = o.parent; }
-    if (visible) return hit;
+    if (!isObjectVisible(hit.object)) continue;
+    const data = deviceDataFromHit(hit);
+    if (data) return { hit, data };
   }
   return null;
+}
+function pickDevice(raycaster, pointer) {
+  // 红点是用户实际看到的目标，优先于透明热区；相邻红点重叠时按屏幕距离取最近中心，避免选错邻居。
+  let best = null, bestDist = Infinity;
+  const v = new THREE.Vector3();
+  for (const hit of raycaster.intersectObject(deviceMarkers, false)) {
+    if (!isObjectVisible(hit.object) || hit.instanceId == null) continue;
+    const d = deviceInstances[hit.instanceId];
+    if (!d) continue;
+    v.set(d.x, d.y + 0.46, d.z).project(camera);
+    const dist = (v.x - pointer.x) ** 2 + (v.y - pointer.y) ** 2;
+    if (dist < bestDist) { bestDist = dist; best = hit; }
+  }
+  if (best) return { hit: best, data: deviceInstances[best.instanceId].info };
+  return firstDeviceHit(raycaster.intersectObjects(devicePickables.filter(item => item !== deviceMarkers), false));
 }
 const roofObjects = [];
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -352,11 +384,12 @@ function addDevice(code, pointId, x, y, z, location, options = {}) {
     body = box(g, 'local-control-unit', 0, 0, 0, 0.35, 0.51, 0.11, 'ivory');
     for (const dx of [-0.08, 0, 0.08]) sphere(g, 'control-led', dx, 0.04, 0.067, 0.028, 0.028, 0.015, dx ? 'teal' : 'orange');
   }
-  body.userData = info; pickables.push(body);
-  // 可点击性增强：透明大热区，解决小设备在总览视角点不中的问题
+  body.userData = info; pickables.push(body); devicePickables.push(body);
+  // 可点击性增强：透明大热区既参与普通拾取，也参与设备优先拾取；
+  // material.visible=false 只影响渲染，不影响射线命中。
   const hotspot = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ visible: false }));
-  hotspot.name = 'device-hotspot'; hotspot.scale.setScalar(0.9);
-  hotspot.userData = info; g.add(hotspot); pickables.push(hotspot);
+  hotspot.name = 'device-hotspot'; hotspot.scale.setScalar(1.05);
+  hotspot.userData = info; g.add(hotspot); pickables.push(hotspot); devicePickables.push(hotspot);
   deviceCounts[code] = (deviceCounts[code] || 0) + 1;
   deviceInstances.push({ code, pointId, x, y, z, location, object: g, info });
   return g;
@@ -1098,7 +1131,8 @@ function buildCabling() {
 buildCabling();
 
 // 17 APs: hall 3; 2# and 3# 2 each; north cave 4; east cave 4; 1# 2.
-[-9.5, 0, 9.5].forEach((z, i) => addDevice('N04', `A-H-N04-${i + 1}`, 0, 4.76, z, '中央大厅吸顶无线 AP'));
+// 中央大厅雨棚板底 y≈4.96，吸顶设备抬到 4.90，外壳顶面贴合棚底，不再悬空。
+[-9.5, 0, 9.5].forEach((z, i) => addDevice('N04', `A-H-N04-${i + 1}`, 0, 4.90, z, '中央大厅吸顶无线 AP'));
 for (const [wing, x] of [['2', PLAN.wing2.x], ['3', PLAN.wing3.x]]) {
   [-7.5, 7.5].forEach((z, i) => addDevice('N04', `A-${wing}-N04-${i + 1}`, x, 3.43, z, `${wing}# 平房公共走廊 AP`));
 }
@@ -1109,8 +1143,9 @@ for (const [i, id] of [0, 1].entries()) addDevice('N04', `${id ? 'B10' : 'B06'}-
 // C03 is a public call button. 2# A05/A06/A07 point IDs are the scheme's
 // functional labels, while the room coordinates remain pending onsite mapping.
 const publicCalls = [
-  ['A03', -4.8, 1.20, 9.8, '大厅教室／餐厅／棋牌区'],
-  ['A04', 8.1, 1.20, 8.2, '康复区公共界面'],
+  // A03/A04 是墙面呼叫点，贴到大厅两侧与平房交接的实体边界面，不再悬在功能区中央。
+  ['A03', -7.36, 1.20, 9.4, '大厅教室／餐厅／棋牌区左侧墙'],
+  ['A04', 7.36, 1.20, 8.4, '康复区公共界面右侧墙'],
   ['A05', 8.0, 1.20, wing2Z(0), '2# 日间照料中心 1'],
   ['A06', 8.0, 1.20, wing2Z(1), '2# 日间照料中心 2'],
   ['A07', 8.0, 1.20, wing2Z(6), '2# 日间照料中心 3／留观候选'],
@@ -1118,7 +1153,10 @@ const publicCalls = [
   ['B06', wing1X('B06'), 1.20, PLAN.wing1.z - 2.6, '1# 餐厅'],
   ['B10', wing1X('B10'), 1.20, PLAN.wing1.z - 2.6, '1# 疗愈／音乐活动'],
 ];
-publicCalls.forEach(([id, x, y, z, place]) => addDevice('C03', `${id}-C03`, x, y, z, place));
+publicCalls.forEach(([id, x, y, z, place]) => {
+  const wallMounted = id === 'A03' || id === 'A04';
+  addDevice('C03', `${id}-C03`, x, y, z, place, wallMounted ? { rotationY: x > 0 ? -Math.PI / 2 : Math.PI / 2 } : {});
+});
 for (const [id, x, z] of [['B01', northCenters[1], PLAN.north.z + 4.05], ['B03', PLAN.east.x - 4.05, eastCenter(4)]]) {
   addDevice('C07', `${id}-C07`, x, 2.63, z, `${id} 窑洞走廊接警声光屏`);
 }
@@ -1130,7 +1168,7 @@ const publicRadars = [
   ['A01', -3.3, -10.9], ['A02', 3.0, -5.2], ['A03', -3.8, 9.2],
   ['A04', 6.4, 8.3], ['A16', -4.0, 1.3], ['A17', 3.7, 1.0], ['A24', 0, -0.9],
 ];
-publicRadars.forEach(([id, x, z]) => addDevice('I14', `${id}-I14`, x, 4.50, z, `${id} 大厅公共活动区跌倒雷达`));
+publicRadars.forEach(([id, x, z]) => addDevice('I14', `${id}-I14`, x, 4.88, z, `${id} 大厅公共活动区跌倒雷达`));
 for (const [id, i] of [['A05', 0], ['A06', 1], ['A07', 6], ['A18', 3], ['A23', 2]]) {
   addDevice('I14', `${id}-I14`, PLAN.wing2.x + 0.5, 3.25, wing2Z(i), `${id} 2# 公共活动区跌倒雷达`);
 }
@@ -1138,8 +1176,9 @@ for (const id of ['B06', 'B10', 'B11']) addDevice('I14', `${id}-I14`, wing1X(id)
 
 // Cameras remain on public interfaces only; there are no cameras in bedrooms.
 const cameras = [
-  ['A12', 0, 4.55, -14.25, '中央大厅入口'], ['A02', 3.7, 4.45, -5.7, '大厅休闲走廊'],
-  ['A03', -4.5, 4.45, 8.8, '大厅餐厅公共走廊'], ['A04', 7.6, 4.45, 8.1, '康复区公共界面'],
+  // 大厅内摄像机抬高到雨棚板底或入口门楣，消除总览视角下“悬在半空”的观感。
+  ['A12', 0, 3.94, -14.30, '中央大厅入口门楣'], ['A02', 3.7, 4.86, -5.7, '大厅休闲走廊吸顶'],
+  ['A03', -4.5, 4.86, 8.8, '大厅餐厅公共走廊吸顶'], ['A04', 7.36, 4.86, 8.4, '康复区公共界面侧墙'],
   ['A18', 7.55, 3.38, wing2Z(3), '2# 起居室外公共入口'], ['A22', 7.55, 3.38, wing2Z(1), '2# 日照区外公共走廊'],
   ['A20', -17.80, 3.38, -7.35, '3# 北侧外公共走廊'], ['A21', -17.80, 3.38, 7.35, '3# 南侧外公共走廊'],
   ['B01', northCenters[0], 3.32, PLAN.north.z + 4.08, '窑洞北段走廊入口'],
@@ -1152,7 +1191,8 @@ cameras.forEach(([id, x, y, z, place]) => addDevice('V01', `${id}-V01`, x, y, z,
 
 // Four BLE receivers: the 3# north/south corridors, hall entrance and lounge.
 for (const [id, x, z] of [['A20', -17.25, -7.6], ['A21', -17.25, 7.6], ['A12', 0, -13.9], ['A02', 3.2, -4.3]]) {
-  addDevice('I19', `${id}-I19`, x, id.startsWith('A2') ? 3.40 : 4.55, z, `${id} BLE 定位接收器`);
+  const hallCeiling = id === 'A12' || id === 'A02';
+  addDevice('I19', `${id}-I19`, x, hallCeiling ? 4.88 : id.startsWith('A2') ? 3.40 : 4.55, z, `${id} BLE 定位接收器`);
 }
 addDevice('I08', 'A01-I08', -5.0, 0.32, -9.0, '大厅健康体验区体脂秤');
 bed(layers.furniture, -3.9, -7.9, 0.86, 1.92);
@@ -1195,7 +1235,8 @@ for (const [code, id, x, y, z, place] of [
   ['I03', 'A12-I03', 1.2, 2.12, -PLAN.hall.depth / 2, '中央大厅主入口边界门状态'],
   ['I03', 'B02-I03-1', northCenters[8] - 2.2, 2.12, PLAN.north.z + 4.1, '失智专区北段边界一候选'],
   ['I03', 'B02-I03-2', northCenters[12] + 2.2, 2.12, PLAN.north.z + 4.1, '失智专区北段边界二候选'],
-  ['I09', 'A01-I09', -4.65, 1.50, -10.25, '大厅适老化体验区无障碍热水壶样机'],
+  // 接待台台面 y=1.65（顶面 1.59+0.12/2）；样机中心抬到 1.80 并移到台面范围内。
+  ['I09', 'A01-I09', -3.60, 1.80, -10.25, '大厅适老化体验区接待台台面无障碍热水壶样机'],
   ['I20', 'A08-I20', core[0] - 1.2, 1.65, core[1] + 0.5, '护理站四合一检测启动耗材展示盒'],
   ['P08', 'A08-P08', PLAN.wing2.x - 1.55, 1.59, wing2Z(4) + 0.43, '护理站移动终端集中充电座'],
   ['N02', 'A08-N02', core[0], 1.83, core[1] + 0.34, '护理站核心机柜内核心交换机'],
@@ -1236,7 +1277,7 @@ deviceInstances.forEach((d, i) => {
 });
 deviceMarkers.instanceMatrix.needsUpdate = true; deviceMarkerHalos.instanceMatrix.needsUpdate = true;
 layers.devices.add(deviceMarkerHalos); layers.devices.add(deviceMarkers);
-pickables.push(deviceMarkers); // 红点本身可点，hit.instanceId 对应 deviceInstances 下标
+pickables.push(deviceMarkers); devicePickables.push(deviceMarkers); // 红点本身可点，hit.instanceId 对应 deviceInstances 下标
 layers.devices.visible = true; // 设备点位默认可见、可点击
 const devicesCheckbox = document.querySelector('[data-layer="devices"]');
 if (devicesCheckbox) devicesCheckbox.checked = true;
@@ -1338,25 +1379,32 @@ renderer.domElement.addEventListener('click', event => {
   const rect = renderer.domElement.getBoundingClientRect();
   ndc.set((event.clientX - rect.left) / rect.width * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = firstVisibleHit(raycaster.intersectObjects(pickables, true));
-  if (!hit) return;
-  let data = hit.object.userData;
-  // InstancedMesh 命中：用 instanceId 反查对应设备信息
-  if (hit.object === deviceMarkers && hit.instanceId != null && deviceInstances[hit.instanceId]) {
-    data = deviceInstances[hit.instanceId].info;
+  let data = null, focusPoint = null;
+  // 设备优先：红点被 depthTest:false 画在最前，拾取顺序也必须让设备优先于屋顶/楼板。
+  const devicePick = pickDevice(raycaster, ndc);
+  if (devicePick) { data = devicePick.data; focusPoint = devicePick.hit.point; }
+  else {
+    const hit = firstVisibleHit(raycaster.intersectObjects(pickables, true));
+    if (hit) { data = deviceDataFromHit(hit) || hit.object.userData; focusPoint = hit.point; }
   }
+  if (!data) return;
   if (data.zoneId) { focusZone(data.zoneId); return; }
-  if (data.title) {
+  if (data.title && focusPoint) {
     setDetails(data); orbit.autoRotate = false;
-    orbit.target.copy(hit.point); orbit.update();
+    orbit.target.copy(focusPoint); orbit.update();
     document.querySelectorAll('.zone-row').forEach(row => row.classList.remove('active'));
   }
 });
 function resize() {
   const w = viewport.clientWidth, h = viewport.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (!w || !h) return;
+  // 让 canvas 的 CSS 尺寸与绘制缓冲一起更新，避免移动端旋转/布局切换后残留桌面尺寸。
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-new ResizeObserver(resize).observe(viewport); resize();
+new ResizeObserver(resize).observe(viewport);
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => requestAnimationFrame(resize));
+resize();
 
 const viewTitles = { campus: '院区总览', entrance: '入口门楼', cave: '窑洞立面', hall: '中央大厅', care: '照护与康复', network: '智能化点位', nursing: '护理站设备', sample: '窑洞样板照护房', triple: '三人照护房', hub: '园区网络中枢' };
 let routeActive = false;
@@ -1484,9 +1532,12 @@ renderer.domElement.addEventListener('mousemove', event => {
   const rect = renderer.domElement.getBoundingClientRect();
   ndc.set((event.clientX - rect.left) / rect.width * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = firstVisibleHit(raycaster.intersectObjects(pickables, true));
-  const hitDevice = hit && hit.object === deviceMarkers && hit.instanceId != null;
-  const clickable = hitDevice || (hit && (hit.object.userData.title || hit.object.userData.zoneId));
+  const devicePick = pickDevice(raycaster, ndc);
+  let clickable = Boolean(devicePick);
+  if (!clickable) {
+    const hit = firstVisibleHit(raycaster.intersectObjects(pickables, true));
+    clickable = Boolean(hit && (hit.object.userData.title || hit.object.userData.zoneId));
+  }
   renderer.domElement.style.cursor = clickable ? 'pointer' : '';
 });
 window.addEventListener('keydown', event => { keys[event.code] = true; if (event.code === 'Escape' && walkMode) setWalk(false); });
@@ -1588,6 +1639,20 @@ const seatingAudit = auditTableSeating();
 if (seatingAudit.faults.length) console.warn('桌椅朝向核验失败', seatingAudit);
 // Expose a small read-only snapshot for visual review and later scene integration.
 const sceneReadyMs = performance.now() - sceneBootStartedAt;
-window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
+function getDeviceScreenPositions() {
+  const rect = renderer.domElement.getBoundingClientRect();
+  const v = new THREE.Vector3();
+  return deviceInstances.map(d => {
+    v.set(d.x, d.y + 0.46, d.z).project(camera);
+    return {
+      pointId: d.pointId, code: d.code,
+      x: rect.left + (v.x + 1) * rect.width / 2,
+      y: rect.top + (1 - v.y) * rect.height / 2,
+      onScreen: v.z > -1 && v.z < 1 && v.x >= -1 && v.x <= 1 && v.y >= -1 && v.y <= 1,
+      layerVisible: isObjectVisible(d.object),
+    };
+  });
+}
+window.__nanshiScene = Object.freeze({ plan: PLAN, roomCounts: { north: NORTH_ROOMS.length, east: EAST_ROOMS.length, wing3: WING3_ROOMS.length, wing2: WING2_ROOMS.length }, deviceCounts: Object.freeze({ ...deviceCounts }), expectedDeviceCounts, countMismatches, seatingAudit, sceneReadyMs, canWalk, navigationRegion, getDeviceTotal: () => deviceInstances.length, getDeviceScreenPositions, getScenarioState: () => activeScenario ? { id: activeScenario.scenario.id, stageIndex: activeScenario.stageIndex } : null, getWheelchairAssetState: () => wheelchairAssetState, getWalkMode: () => walkMode, getCamera: () => camera.position.toArray(), getRenderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }) });
 document.querySelector('#loading').classList.add('done');
 setTimeout(() => document.querySelector('#loading')?.remove(), 600);

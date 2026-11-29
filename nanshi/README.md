@@ -18,6 +18,8 @@ window.__nanshiScene.seatingAudit           // 对象，如 { checked: 42, fault
 window.__nanshiScene.sceneReadyMs           // 场景构建耗时(ms)
 window.__nanshiScene.getWheelchairAssetState()  // 函数，返回 'loaded' / 'fallback'
 window.__nanshiScene.getRenderStats()       // 函数，返回 draw call 等
+window.__nanshiScene.getDeviceTotal()       // 函数，返回设备实例总数 295
+window.__nanshiScene.getDeviceScreenPositions()  // 函数，返回各设备红点的屏幕坐标（点击回归测试用）
 ```
 
 > 旧交接文档曾把 `countMismatches`/`seatingAudit` 写成可调用形式，照抄会得到 `TypeError`。本模块以属性形式暴露，按上面写法读取。
@@ -26,8 +28,11 @@ window.__nanshiScene.getRenderStats()       // 函数，返回 draw call 等
 
 - P5 易用性：首次进入显示 3 步引导浮层（localStorage 记忆，不重复打扰）；切到智能点位等视角时自动开启设备图层。
 - P2 性能：移动端/小屏像素比上限降到 1.25（桌面 1.5）；场景离屏或页面隐藏时暂停渲染。
+- 设备点击：设备单独优先拾取；红点重叠时按屏幕距离取最近中心；透明热区放大到 1.05m；hover 同步使用设备优先判定。
+- 大厅摆放：A03/A04 呼叫点贴左右侧墙；大厅 AP、跌倒雷达、吸顶摄像机、BLE 接收器贴雨棚板底或入口门楣；热水壶样机落到接待台台面。
+- 移动端：canvas CSS 尺寸随容器同步，补充 window resize/orientationchange 兜底。
 
 ## 待优化（后续）
 
 - P1 写实化：主体建筑 PBR 材质、精细人物与关键设备 GLTF 替换（需授权素材）。
-- P4 架构：1,353 行 `main.js` 按功能拆模块，引入 TypeScript 与自动化测试。
+- P4 架构：约 1,658 行 `main.js` 按功能拆模块，引入 TypeScript 与自动化测试。
