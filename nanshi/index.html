@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261129x">
+<link rel="stylesheet" href="./style.css?v=20261129y">
 <script type="importmap">
 {
   "imports": {
@@ -128,7 +128,7 @@
       <div class="viewport" id="viewport"><div class="viewport-grid"></div><div class="viewport-topline"><span class="scene-tag"><i></i> INTERACTIVE SCENE</span><span class="scale-tag">N · 示意比例</span></div><div id="three-root"></div>
         <div class="compass"><span>N</span><div class="compass-needle"></div><small>北</small></div>
         <div class="view-controls"><button id="zoom-in">＋</button><button id="zoom-out">−</button><div></div><button id="fit-btn" title="回到总览">⌂</button></div>
-        <div class="scene-caption"><span class="caption-kicker">SELECTED AREA</span><b id="selected-name">南市街道 · 康养中心</b><small id="selected-desc">点击场景中的建筑或功能区，查看空间信息</small></div>
+        <div class="scene-caption"><span class="caption-kicker">SELECTED AREA</span><b id="selected-name">南市街道 · 康养中心</b><small id="selected-desc">点击场景中的建筑或功能区，查看空间信息</small><button class="caption-detail-btn" id="caption-detail-btn" type="button" hidden>查看详情 →</button></div>
         <div class="walk-hint" id="walk-hint"><b>漫游控制</b><span>W A S D 移动</span><span>鼠标在画面内转向</span><button id="exit-walk">退出漫游　×</button></div>
         <div class="guide" id="guide" hidden>
           <button class="guide-close" id="guideClose" aria-label="关闭引导">×</button>
@@ -195,6 +195,6 @@
     document.getElementById('guideClose')?.addEventListener('click',close);
   })();
 </script>
-<script type="module" src="./src/main.js?v=20261129x"></script>
+<script type="module" src="./src/main.js?v=20261129y"></script>
 </body>
 </html>

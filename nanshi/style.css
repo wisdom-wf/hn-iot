@@ -87,6 +87,9 @@
 .app .caption-kicker{font:600 8px var(--mono);letter-spacing:1px;color:var(--cinnabar)}
 .app .scene-caption b{display:block;font-family:var(--serif);font-size:13px;margin:2px 0}
 .app .scene-caption small{display:block;font-size:10px;color:var(--soft);line-height:1.4}
+.app .caption-detail-btn{margin-top:7px;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cinnabar);background:var(--cinnabar);color:#fff;border-radius:6px;padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:.3px;cursor:pointer;transition:.18s}
+.app .caption-detail-btn:hover{background:#AB3926;transform:translateY(-1px)}
+.app .caption-detail-btn[hidden]{display:none}
 .app .walk-hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:8;display:none;gap:12px;align-items:center;background:rgba(29,29,31,.92);color:#fff;border-radius:10px;padding:9px 14px;font-size:11px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .app .walk-hint.show{display:flex}
 .app .walk-hint b{color:#F0B79F}

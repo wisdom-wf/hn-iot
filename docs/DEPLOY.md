@@ -195,6 +195,13 @@ curl -sS -o /dev/null -w "%{http_code}\n" https://wisdomdance.cn/iot/assets/vend
   - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-210130.tgz`；仅更新 `nanshi/index.html`、`nanshi/src/main.js`，本地/线上 SHA-256 一致（`73fd7d0e…`/`3231252f…`）；样式与脚本均 `?v=20261129x`。首页/主站/jxy/ycsl/kalakala 均 200。
   - **备份清理**：按用户长期要求，删除上上次及更早的 5 个备份，仅保留最近 2 个（210130/204427）。此后每次部署成功后清理旧备份、只留 2 份。
 
+- **2026-11-29 21:13 左下角卡片「查看详情」上线**（用户要求“左下角显示卡片添加详情按钮，点击跳转到对应设备详情页面”，选择跳转官网产品详情页）：
+  - 交互：`.scene-caption` 卡新增 `#caption-detail-btn`（朱砂红按钮）；选中可映射设备时显示、选中建筑/功能区或初始态隐藏。点击后新标签打开官网产品页 `../device.html?id=dXXX`；映射不到的设备退回本页 `#device-dialog` 详情弹窗。
+  - 映射：`DEVICE_PRODUCT` 按功能语义把方案点位编码对到官网产品库——I15 门磁→d034、I04 水浸→d035、I02/I14 跌倒雷达→d040、I08 体脂秤→d057、I07 血压计→d068、I01/I13 睡眠监测→d038、I06 手环→d004、C01/C03 呼叫→d074、C02 拉绳→d028、I18 定位卡→d063、I09 热水壶→d075、V01 摄像机→d055；交换机/机柜/光模块等无商品则不映射。
+  - 实现：`syncCaptionDetail()` 依据 `data.pointId` 反查设备序号控制按钮显隐；按钮点击读 `DEVICE_PRODUCT[device.code]`，有则 `window.open(PRODUCT_PAGE+id,'_blank','noopener')`，无则 `openDeviceDetail(device)`。
+  - 验证：本地+线上三态一致；按钮朱砂红底白字 76×27px、落在卡片内；线上 `device.html?id=d034`=200 且为“无线门磁”；295 件、差异 0、控制台零 error；全站回归 200。
+  - 部署：线上备份 `/home/<SSH_USER>/iot-nanshi-backup-20261129-211338.tgz`；更新 `nanshi/index.html`、`style.css`、`src/main.js`，哈希一致；均 `?v=20261129y`。备份清理：删除更早的 `204427`，仅保留最近 2 份。
+
 ## 待办 / 已知边界
 - 顶部"联系咨询"已接入真实电话：**19891412142（源头厂家销售）**，点击弹出联系卡片，支持一键拨打（`tel:`）与复制号码；主页导航/CTA/页脚、详情页导航/页脚均已接入。
 - 咨询留言目前存浏览器 localStorage（演示），**正式接收留言需接后端接口或表单服务**。

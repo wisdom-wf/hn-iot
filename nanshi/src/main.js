@@ -292,6 +292,15 @@ const DEVICE_NAMES = {
   P02: '护理站工作终端', P03: '护理站状态屏', P04: '工作人员手持终端', P08: '手持终端集中充电座',
   V01: '公共区域摄像机', V02: '本地网络录像机', V03: '监控级存储硬盘',
 };
+// 方案点位 → 官网产品库 id（devices-data.js）。按功能语义匹配，网络/机柜类无对应商品则不映射。
+const DEVICE_PRODUCT = {
+  C01: 'd074', C02: 'd028', C03: 'd074', C04: 'd074', C05: 'd074', C06: 'd074',
+  I01: 'd038', I02: 'd040', I04: 'd035', I05: 'd035', I06: 'd004', I07: 'd068',
+  I08: 'd057', I09: 'd075', I13: 'd038', I14: 'd040', I15: 'd034', I17: 'd068',
+  I18: 'd063', V01: 'd055',
+};
+const PRODUCT_PAGE = '../device.html?id=';
+let captionDeviceIndex = -1; // 左下角卡片当前选中的设备序号，-1 表示非设备
 function nursingStatusTexture(eventTitle = '暂无待处理事件', eventStatus = '本地待命') {
   const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 512;
   const c = canvas.getContext('2d');
@@ -1511,6 +1520,16 @@ function setDetails(data) {
   document.querySelector('#detail-type').textContent = data.type || 'CAMPUS OVERVIEW';
   document.querySelector('#selected-name').textContent = data.title || '南市街道 · 康养中心';
   document.querySelector('#selected-desc').textContent = data.description || '点击场景中的建筑或功能区查看信息';
+  syncCaptionDetail(data);
+}
+// 左下角卡片「查看详情」：仅选中设备时显示，建筑/功能区隐藏。
+function syncCaptionDetail(data) {
+  captionDeviceIndex = -1;
+  if (data?.pointId) {
+    captionDeviceIndex = deviceInstances.findIndex(d => d.pointId === data.pointId || d.info === data);
+  }
+  const btn = document.querySelector('#caption-detail-btn');
+  if (btn) btn.hidden = captionDeviceIndex < 0;
 }
 function roofState(visible) { roofObjects.forEach(object => { object.visible = visible; }); }
 let roofVisible = true;
@@ -1621,6 +1640,14 @@ function closeDeviceDetail() {
   if (typeof deviceDialog.close === 'function' && deviceDialog.open) deviceDialog.close();
   else deviceDialog.removeAttribute('open');
 }
+// 左下角卡片「查看详情」：能映射到官网商品则新标签打开产品详情页，否则退回本页详情弹窗。
+document.querySelector('#caption-detail-btn')?.addEventListener('click', () => {
+  const device = deviceInstances[captionDeviceIndex];
+  if (!device) return;
+  const productId = DEVICE_PRODUCT[device.code];
+  if (productId) window.open(PRODUCT_PAGE + productId, '_blank', 'noopener');
+  else openDeviceDetail(device);
+});
 document.querySelector('#dialog-close')?.addEventListener('click', closeDeviceDetail);
 document.querySelector('#dialog-ok')?.addEventListener('click', closeDeviceDetail);
 deviceDialog?.addEventListener('click', event => { if (event.target === deviceDialog) closeDeviceDetail(); });
